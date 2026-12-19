@@ -6,7 +6,7 @@ on:
       auth_profile_id:
         description: ID del perfil Dariel creado en el servidor
         required: true
-        default: GIAN
+        default: gian
         type: string
       entitlement_profile:
         description: Perfil de firmas disponible para hotd0g
