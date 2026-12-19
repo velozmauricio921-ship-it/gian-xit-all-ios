@@ -4,6 +4,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 main = (ROOT / "main.m").read_text(encoding="utf-8")
+theme = (ROOT / "WQTheme.m").read_text(encoding="utf-8")
+workflow = (ROOT / ".github/workflows/main.yml").read_text(encoding="utf-8")
+icon_generator = (ROOT / "icons/src/make_appearance_icons.py").read_text(encoding="utf-8")
+info_plist = (ROOT / "Info.plist").read_text(encoding="utf-8")
 sharing = (ROOT / "WQSharing.m").read_text(encoding="utf-8")
 ui = (ROOT / "WQUI.m").read_text(encoding="utf-8")
 header = (ROOT / "WQSharing.h").read_text(encoding="utf-8")
@@ -25,6 +29,11 @@ def forbid(text: str, needle: str, label: str) -> None:
 
 require(main, "BOOL _scanNeedsRefresh;", "scan refresh state")
 require(main, "int main(int argc, char *argv[])", "application entry point")
+require(info_plist, "<string>Gusz7 Xits</string>", "Gusz7 Xits app display name is configured")
+forbid(info_plist, "<string>BAIJ STORE</string>", "old BAIJ STORE app display name")
+require(workflow, "default: gusz", "Gusz7 Xits keeps the gusz authentication profile ID")
+require(theme, "colorWithRed:0.94 green:0.16 blue:0.22", "Gusz7 Xits has a red default accent")
+require(icon_generator, '"Gusz7-Xits-original.png"', "icon variants use the Gusz7 Xits source art")
 require(main, "@implementation WQDirViewController", "directory browser implementation")
 require(main, "BOOL wq_is_favorite(NSString *path)", "favorite lookup implementation")
 require(main, "void wq_set_favorite(NSString *path, NSString *_Nullable title, BOOL readOnly, BOOL add)",
@@ -39,10 +48,16 @@ forbid(auth_callback, "wq_open_patches_after_login", "automatic navigation to Pa
 design_rebuild = main.split("static void wq_apply_design(void)", 1)[1].split("#pragma mark - Full scan", 1)[0]
 require(design_rebuild, "if (!wq_auth_has_valid_session())", "design changes cannot reopen the app without a valid KeyAuth session")
 tabs = main.split("@implementation WQPrismTabController", 1)[1].split("#pragma mark - Classic start screen", 1)[0]
-require(tabs, 'WQPatchViewController *patches = [WQPatchViewController new];', "Patches has its own tab controller")
+require(tabs, 'WQPatchViewController *aim = [[WQPatchViewController alloc] initWithSubcategory:@"Aim"];', "Aim has its own patch catalogue")
+require(tabs, 'WQPatchViewController *holos = [[WQPatchViewController alloc] initWithSubcategory:@"Holos"];', "Holos has its own patch catalogue")
+require(tabs, 'WQPatchViewController *texturas = [[WQPatchViewController alloc] initWithSubcategory:@"Texturas"];', "Texturas has its own patch catalogue")
+require(tabs, 'initWithTitle:@"Texturas"', "Texturas remains a category label")
 require(tabs, 'initWithTitle:@"External"', "the primary bottom tab is labeled External")
-require(tabs, 'image:[UIImage systemImageNamed:@"bandage.fill"] tag:0', "Patches is the first tab and retains its icon")
-require(tabs, "self.viewControllers = @[patchesNav, appsNav, cleanNav, vaultNav, homeNav];", "Patches is the primary bottom tab")
+require(tabs, "image:wq_ak47_tab_icon() tag:1", "Holos uses the AK-47 tab icon")
+require(tabs, "WQNavigationController *cleanNav = self.viewControllers[3];", "Clean title updates the Cache Cleaner tab")
+forbid(tabs, "WQNavigationController *cleanNav = self.viewControllers[2];", "Texturas tab is not relabeled Clean")
+require(tabs, 'image:[UIImage systemImageNamed:@"scope"] tag:0', "Aim is the primary bottom tab")
+require(tabs, "self.viewControllers = @[aimNav, holosNav, texturasNav, cleanNav, homeNav];", "Holos and Texturas follow Aim")
 require(tabs, "self.selectedIndex = 0;", "the app starts on Patches")
 require(tabs, 'WQLocalizedNullable(@"Home")', "the former Home tab remains localized as Registro")
 require(main, "strongDelegate.window.rootViewController = strongGate;", "expired login returns to the gate")
@@ -51,12 +66,17 @@ require(main, "wq_prepare_backup_storage();", "legacy backups migrate before app
 require(patches, "scheduledTimerWithTimeInterval:60", "server patches refresh while catalog is open")
 require(patches, "[_serverSyncTimer invalidate];", "server patches refresh stops when catalog closes")
 require(patches, "wq_patch_reconcile_server_packages(serverPackages, serverIDs)", "server package list reconciles removed imports")
+require(patches, "wq_patch_subcategory_for_name", "legacy packages receive a category")
+require(patches, 'patch[@"subcategory"] isEqualToString:_subcategory', "patch tabs filter by category")
+require(patches, "wq_patch_store_subcategory_if_missing(folder, _subcategory)", "DM imports retain their selected category")
+require(patches, "gWQPatchServerSyncInFlight", "category tabs share one server sync")
 require(patches, "NSString *restoreError = wq_patch_restore(patch);", "a removed server patch is restored before local deletion")
 require(patches, "patch[@\"serverPackageID\"]", "server deletion never matches local-only patches")
 require(patches, "if (!packageID.length || [availableIDs containsObject:packageID]) continue;",
     "server-owned patches reconcile even if the defaults index is missing")
 require(patches, "if (candidates.count != 1) continue;", "legacy server imports are matched only when their name is unique")
 require(patches, "metadata[@\"serverPackageID\"] = packageID;", "legacy server imports acquire ownership before reconciliation")
+require(patches, 'metadata[@"subcategory"] = subcategory;', "server category edits update already-imported patch metadata")
 patch_apply = patches.split("static NSString *wq_patch_apply(", 1)[1].split("static NSString *wq_patch_restore(", 1)[0]
 patch_restore = patches.split("static NSString *wq_patch_restore(", 1)[1].split("static NSSet<NSString *> *wq_patch_reconcile_server_packages", 1)[0]
 for operation, body in (("apply", patch_apply), ("restore", patch_restore)):
@@ -67,38 +87,93 @@ for operation, body in (("apply", patch_apply), ("restore", patch_restore)):
 require(patches, '#import <ImageIO/ImageIO.h>', "Patches can decode the supplied GIF")
 require(patches, "CGImageSourceCreateWithURL", "Patches decodes the animated banner")
 require(patches, 'URLForResource:@"PatchesBanner" withExtension:@"gif"', "Patches header loads the provided GIF")
+require(patches, 'api/v1/packages/banner', "Patches downloads the GIF for the authenticated IPA profile")
+require(patches, 'api/v1/packages/card-background', "Patches downloads the per-profile patch-card GIF")
+require(patches, 'api/v1/packages/%@/image', "Patches downloads a per-package photo")
+require(patches, 'wq_patch_server_image_cache_path(patch[@"serverPackageID"], patch[@"serverImageExtension"])',
+    "patch cards load their private per-package photo")
+require(patches, 'patch[@"serverImageExtension"] = item[@"imageExtension"];', "server image metadata is retained on imported patches")
+require(patches, "packageImage ?: _cardBackgroundImage", "the shared GIF remains the no-photo fallback")
+require(patches, '[strongSelf syncServerPackageImage:item];', "catalog sync fetches photos for existing and new patches")
+require(patches, 'metadata[@"serverImageExtension"] = package[@"serverImageExtension"];',
+    "3105 imports retain their photo extension")
+require(patches, 'WQAuthProfileID', "the cached banner is keyed to the IPA profile")
+require(patches, 'wq_patch_profile_gif_cache_path(@"PatchBanners")', "the remote banner stays in its private cache")
+require(patches, 'wq_patch_profile_gif_cache_path(@"PatchCardBackgrounds")', "the card GIF uses a separate private cache")
+require(patches, "[weakSelf syncServerCardBackground];", "patch cards refresh their profile GIF")
+require(patches, 'categoryTitle.text = _subcategory.uppercaseString;', "category hero title is prominent over the main GIF")
 require(patches, "UIImage animatedImageWithImages:frames duration:duration", "Patches renders the GIF animation")
+require(patches, 'URLForResource:@"PatchCardBackground" withExtension:@"gif"', "patch cards load the supplied background GIF")
+require(patches, "return (NSInteger)_patches.count;", "each patch uses a full-width table row")
 require(patches, "[transparentAppearance configureWithTransparentBackground]", "banner can extend beneath the navigation bar")
 require(patches, "self.tableView.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;",
     "banner controls its top inset below the status bar")
-require(patches, "bannerFrame.heightAnchor constraintEqualToConstant:140", "banner fills the marked upper region")
-require(patches, "bannerFrame.leadingAnchor constraintEqualToAnchor:header.leadingAnchor", "banner spans edge to edge")
-require(patches, "content.topAnchor constraintEqualToAnchor:bannerFrame.bottomAnchor constant:12",
-    "brand content stays separated below the banner")
+require(patches, "bannerFrame.heightAnchor constraintEqualToConstant:220", "hero banner fills the enlarged upper region")
+require(patches, "headerContent systemLayoutSizeFittingSize:CGSizeMake(width, 0)", "header height fits its arranged rows")
+layout_pass = patches.split("- (void)viewDidLayoutSubviews", 1)[1].split("- (void)viewWillAppear", 1)[0]
+if layout_pass.count("UIView *header = self.tableView.tableHeaderView;") != 1:
+    raise AssertionError("patch layout must declare its table header exactly once")
+forbid(patches, "CGRectGetWidth(self.tableView.bounds), 444", "fixed patch header height")
+require(patches, "bannerFrame.layer.cornerRadius = 22;", "hero image has a rounded red frame")
+require(patches, 'categoryLabel.text = _subcategory.uppercaseString;', "category title sits above the hero banner")
+require(patches, 'keyTimeLabel.text = @"KEY TIME LEFT";', "license time appears in its own header row")
+require(patches, 'brandTitleRow = [[UIStackView alloc] initWithArrangedSubviews:@[brand, titleSpacer, refreshButton, addButton]];',
+    "header includes refresh and add actions")
+require(patches, "[content addArrangedSubview:brandRow];", "Gusz7 Xits branding is in the top header stack")
+require(patches, 'brand.textColor = [UIColor colorWithRed:0.94 green:0.16 blue:0.22 alpha:1.0];',
+    "Gusz7 Xits branding uses the red app accent")
+require(patches, "[content addArrangedSubview:bannerFrame];", "category hero is in the header stack")
+if patches.index("[content addArrangedSubview:brandRow];") > patches.index("[content addArrangedSubview:bannerFrame];"):
+    raise AssertionError("Gusz7 Xits branding must precede the category hero")
+require(patches, "CGFloat bottomInset = wq_content_bottom_inset(self);", "patch list accounts for the tab bar overlap")
+require(patches, "insets.bottom = bottomInset;", "last patch card can scroll above the tab bar")
+require(patches, "tabBarFrame = [tabBar convertRect:tabBar.bounds toView:self.tableView];",
+    "bottom inset uses the tab bar overlap in table coordinates")
+require(patches, 'card.layer.borderColor = [UIColor colorWithRed:0.94 green:0.16 blue:0.22 alpha:0.82].CGColor;',
+    "patch cards use the red outline")
+require(patches, 'toggle.onTintColor = [UIColor colorWithRed:0.94 green:0.16 blue:0.22 alpha:1.0];',
+    "patch switches use the red app accent")
+require(patches, "content.topAnchor constraintEqualToAnchor:header.topAnchor constant:8",
+    "header content starts below the transparent status area")
 require(patches, 'UIImageView *brandIcon = [[UIImageView alloc] initWithImage:[UIImage imageNamed:@"AppIcon1024"]];',
-    "GIAN XIT logo remains beside the brand title")
+    "Gusz7 Xits logo remains beside the brand title")
 require(patches, 'self.navigationItem.largeTitleDisplayMode = UINavigationItemLargeTitleDisplayModeNever;',
     "large Patches title is removed")
-require(patches, 'addButton.menu = _addMenu;', "the plus menu moves into the GIAN XIT header")
+require(patches, 'addButton.menu = _addMenu;', "the plus menu moves into the Gusz7 Xits header")
 require(patches, "if (!UIAccessibilityIsReduceMotionEnabled())", "GIF animation respects Reduce Motion")
 require(build_script, 'cp "$ROOT/icons/AppIcon1024.png" "$APP/AppIcon1024.png"',
-    "build packages the GIAN XIT icon as a loadable image resource")
+    "build packages the Gusz7 Xits icon as a loadable image resource")
 require(build_script, 'PATCHES_BANNER_SOURCE="$ROOT/Resources/PatchesBanner.gif"',
     "build prefers the optimized Patches GIF")
 require(build_script, 'PATCHES_BANNER_SOURCE="$ROOT/icons/src/IMG_7378.gif"',
     "build falls back to the source GIF in icons/src")
 require(build_script, 'cp "$PATCHES_BANNER_SOURCE" "$APP/PatchesBanner.gif"',
     "build packages the Patches GIF")
+require(build_script, 'PATCH_CARD_BACKGROUND_SOURCE="$ROOT/icons/src/segundo.gif"', "build uses segundo.gif as the patch-card background")
+require(build_script, 'cp "$PATCH_CARD_BACKGROUND_SOURCE" "$APP/PatchCardBackground.gif"', "build packages the patch-card GIF")
 require(build_script, "-framework ImageIO", "build links the GIF decoder framework")
 require(build_script, 'cmp -s "$ROOT/icons/AppIcon1024.png" "$app_path/AppIcon1024.png"',
-    "build validates the packaged GIAN XIT icon resource")
+    "build validates the packaged Gusz7 Xits icon resource")
 require(build_script, 'cmp -s "$PATCHES_BANNER_SOURCE" "$app_path/PatchesBanner.gif"',
     "build validates the packaged Patches GIF")
-require(patches, 'UIImageView *bolt = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:@"bolt.fill"]];',
-    "patch cards retain the lightning symbol")
+require(build_script, 'cmp -s "$ROOT/icons/src/segundo.gif" "$app_path/PatchCardBackground.gif"',
+    "build validates the packaged patch-card GIF")
+require(patches, 'UIImage *targetImage = [UIImage systemImageNamed:@"scope"] ?: [UIImage systemImageNamed:@"viewfinder"];',
+    "patch cards use a crosshair symbol with an iOS 15 fallback")
+patch_card = patches.split("- (UIView *)patchCardAtIndex:", 1)[1].split("- (UITableViewCell *)tableView:", 1)[0]
+if patch_card.index("UILabel *bundle") > patch_card.index("UIStackView *details") or \
+        patch_card.index("UILabel *files") > patch_card.index("UIStackView *details"):
+    raise AssertionError("patch details stack must be declared after its labels")
+for declaration in ("UIView *topSpacer", "UIStackView *topRow", "UIStackView *content"):
+    if patch_card.count(declaration) != 1:
+        raise AssertionError(f"patch card has duplicate or missing declaration: {declaration}")
+require(patches, "background.widthAnchor constraintEqualToAnchor:card.widthAnchor multiplier:0.62", "card artwork stays to the right of the text")
+require(patches, "details.widthAnchor constraintEqualToAnchor:content.widthAnchor multiplier:0.68", "card labels stay in a readable text column")
+forbid(patches, 'UIImageView *bolt = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:@"bolt.fill"]];',
+    "stale duplicate card icon declaration")
 forbid(patches, 'systemImageNamed:@"key.horizontal.fill"', "key symbol in Patches branding")
 require(auth_gate, 'UIImageView *keyIcon = [[UIImageView alloc] initWithImage:[UIImage imageNamed:@"AppIcon1024"]];',
-    "license field uses the GIAN XIT icon asset")
+    "license field uses the Gusz7 Xits icon asset")
 forbid(auth_gate, 'systemImageNamed:@"key.fill"', "generic key mark in the license field")
 forbid(auth_gate, 'systemImageNamed:@"key.horizontal.fill"', "generic key fallback in the login logo")
 require(auth_gate, "if (!wq_auth_has_valid_session()) return nil;", "license expiry is bound to the active HWID session")
@@ -135,7 +210,7 @@ require(health_present, "if (![self healthFailureCanPresent])", "startup failure
 forbid(health_present, "while (host.presentedViewController)", "startup failure presented over open actions")
 forbid(main, "wq_backup_root().stringByDeletingLastPathComponent title:@\"Backups\"", "parent-path Backups navigation")
 forbid(main, "item.isDir = S_ISDIR(target.st_mode);", "symlink target directory override")
-require(main, "GIAN XIT does not follow symbolic links", "symlink UI contract")
+require(main, "Gusz7 Xits does not follow symbolic links", "symlink UI contract")
 require(main, "latest.bundleID ?: latest.label", "copy identifier uses the identifier")
 require(main, "@\"App Backups\"", "App Backups shortcut")
 require(main, "wq_delete_backup", "explicit backup management deletion")
@@ -155,12 +230,12 @@ require(web, 'lang=\\"%@\\" dir=\\"%@\\"', "browser uses the selected language's
 require(main, "@\"Delete Backup…\"", "single backup deletion action")
 shortcuts = (ROOT / "WQShortcuts.m").read_text(encoding="utf-8")
 apps = (ROOT / "WQApps.m").read_text(encoding="utf-8")
-# Every changing Shortcuts action refuses GIAN XIT' own container outside
+# Every changing Shortcuts action refuses Gusz7 Xits' own container outside
 # Documents: a file moved into its tmp was deleted by the launch sweep.
 for action in ("copy", "move", "rename", "new_folder", "save", "delete"):
     body = shortcuts.split(f"WQShortcutResult *wq_shortcut_{action}(", 1)[1].split("\nWQShortcutResult *", 1)[0]
     if "wq_shortcut_is_private(" not in body:
-        raise AssertionError(f"Shortcuts {action} must refuse GIAN XIT' own container")
+        raise AssertionError(f"Shortcuts {action} must refuse Gusz7 Xits' own container")
 # Copy and Move can take a file out of an app's data: they need the read
 # switch as well, before queueing and again on the I/O queue.
 for action in ("copy", "move"):
@@ -186,7 +261,7 @@ require(access, "wq_hotdog_supports(key) && (!worsened || route != WQAccessRoute
         "wq_grant applies the route preference only where worse_query works")
 cache_scan = cache.split("for (NSString *c in containers) {", 1)[1].split("WQCacheMeasureDirectory", 1)[0]
 if "isEqualToString:ownHome]) continue;" not in cache_scan:
-    raise AssertionError("the Cache Cleaner must leave GIAN XIT' own container out")
+    raise AssertionError("the Cache Cleaner must leave Gusz7 Xits' own container out")
 restore_action = apps.split("WQShortcutResult *wq_shortcut_restore_backup(", 1)[1].split("\nWQShortcutResult *", 1)[0]
 if "manifest[kBackupTakenWhileChanging] isEqual:@YES" not in restore_action:
     raise AssertionError("Shortcuts restore must refuse a copy taken while the app was writing")
@@ -202,7 +277,7 @@ launch_services = (ROOT / "WQLaunchServices.m").read_text(encoding="utf-8")
 # The app no longer polls GitHub or displays an update banner.
 forbid(main, "wq_check_for_update", "GitHub update polling")
 forbid(main, "WQUpdateAvailable", "cached update banner state")
-forbid(main, "GIAN XIT %@ is available", "update banner")
+forbid(main, "Gusz7 Xits %@ is available", "update banner")
 forbid(main, "Check for Updates", "update setting")
 # hotd0g: a lost or silent service ends the connection instead of costing a
 # timeout per folder, and a stale connection cannot clear the current one.
@@ -221,7 +296,7 @@ require(apps, "BOOL purgeMissing = manifest != nil && WQAppsSupportRestorePurges
 require(apps, "if (_mutating) { [self.refreshControl endRefreshing]; return; }", "pull to refresh waits for a running restore")
 require(apps, "_busy = _scanning || _mutating;", "a scan cannot unlock the list under a running restore")
 webserver = (ROOT / "WQWebServer.m").read_text(encoding="utf-8")
-require(webserver, "GIAN XIT · %@", "Wi-Fi sharing brand")
+require(webserver, "Gusz7 Xits · %@", "Wi-Fi sharing brand")
 forbid(webserver, "WQ FILES", "old Wi-Fi sharing brand")
 require(webserver, "NSTimeInterval lockout = WQWebAuthLockout(++_authFailures);", "wrong Wi-Fi passwords lead to a lockout")
 require(webserver, "if (attempt && blockedFor > 0) {", "a locked-out sign-in is refused before the password is looked at")

@@ -1,6 +1,6 @@
 //
 //  WQPlistEditorSupportTests.m
-//  GIAN XIT regression tests
+//  Gusz7 Xits regression tests
 //
 
 #import <Foundation/Foundation.h>

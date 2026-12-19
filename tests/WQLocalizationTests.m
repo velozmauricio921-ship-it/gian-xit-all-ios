@@ -1,6 +1,6 @@
 //
 //  WQLocalizationTests.m
-//  GIAN XIT regression tests
+//  Gusz7 Xits regression tests
 //
 //  Runs against the real <lang>.lproj tables (run_localization_tests.sh copies
 //  them next to the binary and passes -AppleLanguages, and -WQLanguage for the
@@ -65,7 +65,7 @@ int main(int argc, const char *argv[])
         if (argc < 2) { fprintf(stderr, "usage: %s <language> -AppleLanguages '(<language>)'\n", argv[0]); return 2; }
         NSString *language = @(argv[1]);
         // The tables are really in use: the launch language, or the one picked
-        // in GIAN XIT (-WQLanguage) whatever the launch language is.
+        // in Gusz7 Xits (-WQLanguage) whatever the launch language is.
         WQCheck([WQLanguageInUse() isEqualToString:language]);
         NSString *picked = [NSUserDefaults.standardUserDefaults stringForKey:WQLanguageDefaultsKey];
         if ([picked isEqualToString:language])

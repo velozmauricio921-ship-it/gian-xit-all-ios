@@ -137,7 +137,7 @@ static void TestJournalStates(void)
     WQCheck(WQAppsSupportJournalFateFor(YES, YES, NO) == WQAppsSupportJournalCloseNoContainer);
     WQCheck(WQAppsSupportJournalFateFor(YES, YES, YES) == WQAppsSupportJournalCloseNoContainer);
     WQCheck(WQAppsSupportJournalFateFor(YES, NO, YES) == WQAppsSupportJournalCloseNoSafety);
-    // Only GIAN XIT' own backups empty a part they don't hold.
+    // Only Gusz7 Xits' own backups empty a part they don't hold.
     WQCheck(WQAppsSupportRestorePurgesMissingPart(@"Before restore"));
     WQCheck(WQAppsSupportRestorePurgesMissingPart(@""));
     WQCheck(WQAppsSupportRestorePurgesMissingPart(nil));
@@ -327,7 +327,7 @@ static void TestCompareListingWithTree(void)
     [fm removeItemAtPath:base error:nil];
 }
 
-// An App Group backup shared from GIAN XIT, as Import as Backup finds it.
+// An App Group backup shared from Gusz7 Xits, as Import as Backup finds it.
 static void TestGroupImportRoot(void)
 {
     NSFileManager *fm = NSFileManager.defaultManager;
@@ -399,7 +399,7 @@ static void TestImportRoot(void)
     NSString *direct = [base stringByAppendingPathComponent:@"direct"];
     WQCheck([WQAppsSupportImportRoot(direct, &error) isEqualToString:direct]);
     WQCheck([WQAppsSupportImportIgnored(direct) isEqualToArray:(@[@"notes.txt", @"tmp"])]);
-    // Wrapped (a shared backup ZIP) with a GIAN XIT checklist.
+    // Wrapped (a shared backup ZIP) with a Gusz7 Xits checklist.
     mk(@"wrapped/Telegram 2026-11-11/Library");
     file(@"wrapped/Telegram 2026-11-11/.wqbackup.plist", @{@"BundleID": @"ph.telegra.Telegraph"});
     mk(@"wrapped/__MACOSX/x/Documents");
