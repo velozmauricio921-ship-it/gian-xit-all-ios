@@ -1173,7 +1173,7 @@ typedef NS_ENUM(NSInteger, WQPatchPickerMode) { WQPatchPickerDM, WQPatchPicker31
     if (fabs(self.tableView.verticalScrollIndicatorInsets.bottom - bottomInset) > 0.5)
         self.tableView.verticalScrollIndicatorInsets = UIEdgeInsetsMake(0, 0, bottomInset, 0);
     CGFloat statusBarHeight = MAX(0.0, self.view.safeAreaInsets.top - CGRectGetHeight(self.navigationController.navigationBar.bounds));
-    CGFloat bannerTopInset = statusBarHeight + 44.0;
+    CGFloat bannerTopInset = statusBarHeight + 8.0;
     if (fabs(self.tableView.contentInset.top - bannerTopInset) > 0.5) {
         UIEdgeInsets insets = self.tableView.contentInset;
         insets.top = bannerTopInset;
@@ -1410,10 +1410,12 @@ typedef NS_ENUM(NSInteger, WQPatchPickerMode) { WQPatchPickerDM, WQPatchPicker31
     UILabel *name = [UILabel new];
     name.text = WQVerbatim(patch[@"name"] ?: @"");
     name.textColor = UIColor.whiteColor;
-    name.font = [UIFont systemFontOfSize:15 weight:UIFontWeightBold];
+    name.font = [UIFont systemFontOfSize:18 weight:UIFontWeightBold];
     name.adjustsFontForContentSizeCategory = YES;
     name.numberOfLines = 2;
     name.lineBreakMode = NSLineBreakByTruncatingTail;
+    name.adjustsFontSizeToFitWidth = YES;
+    name.minimumScaleFactor = 0.78;
 
     UILabel *bundle = [UILabel new];
     bundle.text = [WQVerbatim(patch[@"bundleID"] ?: patch[@"error"] ?: @"") uppercaseString];
