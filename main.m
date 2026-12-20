@@ -8508,8 +8508,8 @@ static void wq_setup_hotdog_carrier(UIViewController *host, UIView *source, void
 - (void)viewDidAppear:(BOOL)animated
 {
     [super viewDidAppear:animated];
-    if (self.viewControllers.count > 2) {
-        WQNavigationController *cleanNav = self.viewControllers[2];
+    if (self.viewControllers.count > 3) {
+        WQNavigationController *cleanNav = self.viewControllers[3];
         cleanNav.tabBarItem.title = WQLocalizedNullable(@"Clean");
     }
 }
