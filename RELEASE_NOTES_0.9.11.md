@@ -5,8 +5,8 @@
 
 ## New
 
-- **Vietnamese** ([#62](https://github.com/kolbicz/WQFiles/pull/62)): GIAN XIT is now available in Vietnamese (Tiếng Việt). Pick it in **Settings → Language**.
-- **Scans keep running and survive restarts** ([#61](https://github.com/kolbicz/WQFiles/pull/61)): Apps and Clean keep scanning when you switch tabs, and the last result is kept when GIAN XIT closes. An interrupted scan continues where it stopped. Use **Pause Scan** / **Resume Scan** to pause or resume one. A result older than 10 minutes refreshes when you open the screen.
+- **Vietnamese** ([#62](https://github.com/kolbicz/WQFiles/pull/62)): GIAN XITs is now available in Vietnamese (Tiếng Việt). Pick it in **Settings → Language**.
+- **Scans keep running and survive restarts** ([#61](https://github.com/kolbicz/WQFiles/pull/61)): Apps and Clean keep scanning when you switch tabs, and the last result is kept when GIAN XITs closes. An interrupted scan continues where it stopped. Use **Pause Scan** / **Resume Scan** to pause or resume one. A result older than 10 minutes refreshes when you open the screen.
 - **Scan status in the tab bar:** a tab shows a spinner while its scan runs and a clock ◷ while it waits for another scan. On iPhone this is a gray badge.
 
 ## Changed

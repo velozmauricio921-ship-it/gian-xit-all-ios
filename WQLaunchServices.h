@@ -1,6 +1,6 @@
 //
 //  WQLaunchServices.h
-//  GIAN XIT
+//  GIAN XITs
 //
 
 #import <Foundation/Foundation.h>

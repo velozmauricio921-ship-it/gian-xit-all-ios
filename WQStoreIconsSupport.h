@@ -1,9 +1,9 @@
 //
 //  WQStoreIconsSupport.h
-//  GIAN XIT
+//  GIAN XITs
 //
 //  Settings → App Store Icons (off by default). Other apps' icons can't be
-//  read with worse_query, so GIAN XIT can ask Apple's public App Store lookup
+//  read with worse_query, so GIAN XITs can ask Apple's public App Store lookup
 //  for them instead: https://itunes.apple.com/lookup?bundleId=a,b,c&country=xx
 //  returns each app's artwork URL on mzstatic.com. Sends the bundle ids and
 //  the region to Apple; sideloaded and removed apps have no entry.

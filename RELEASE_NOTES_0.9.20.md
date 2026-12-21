@@ -7,15 +7,15 @@ Apps Manager backups, and safer handling of databases that are in use.
 
 ## New
 
-- **Import Apps Manager backups** ([#19](https://github.com/kolbicz/WQFiles/issues/19)): **Apps** → tap the app → **Import as Backup…** now accepts `.adbk` files from Apps Manager. The app's data is saved as a normal GIAN XIT backup, ready to restore.
-  - Only the app's own data folder is imported. App Group data in the file isn't, because GIAN XIT backups don't include App Groups. The keychain items Apps Manager saves are encrypted, so they can't be imported either. When you import, GIAN XIT lists what it left out.
-  - If the file says it belongs to a different app than the one you tapped, GIAN XIT asks first, as with any other import.
+- **Import Apps Manager backups** ([#19](https://github.com/kolbicz/WQFiles/issues/19)): **Apps** → tap the app → **Import as Backup…** now accepts `.adbk` files from Apps Manager. The app's data is saved as a normal GIAN XITs backup, ready to restore.
+  - Only the app's own data folder is imported. App Group data in the file isn't, because GIAN XITs backups don't include App Groups. The keychain items Apps Manager saves are encrypted, so they can't be imported either. When you import, GIAN XITs lists what it left out.
+  - If the file says it belongs to a different app than the one you tapped, GIAN XITs asks first, as with any other import.
   - Opening an `.adbk` from the Files app or the share sheet doesn't start an import; start it from Apps.
 
 ## Fixed
 
-- **Files another app is using:** deleting or replacing them, for example an app's database in its App Group while the app runs, failed with "Resource temporarily unavailable (errno 35)". GIAN XIT now says another app is using the file and that quitting that app and trying again should work. Its extensions or widgets can keep the file open even after you quit it.
-- **Databases in use stay intact:** an app's database comes with `-wal` and `-shm` files next to it, and while the app runs, iOS doesn't lock the `-wal` file. GIAN XIT could delete or replace it while refusing the database file, which lost the app's newest data. Now a database and its `-wal`, `-shm` and `-journal` files are only changed together: if one of them is in use, none of them is touched. This applies to deleting (also whole folders), replacing on import and editing.
+- **Files another app is using:** deleting or replacing them, for example an app's database in its App Group while the app runs, failed with "Resource temporarily unavailable (errno 35)". GIAN XITs now says another app is using the file and that quitting that app and trying again should work. Its extensions or widgets can keep the file open even after you quit it.
+- **Databases in use stay intact:** an app's database comes with `-wal` and `-shm` files next to it, and while the app runs, iOS doesn't lock the `-wal` file. GIAN XITs could delete or replace it while refusing the database file, which lost the app's newest data. Now a database and its `-wal`, `-shm` and `-journal` files are only changed together: if one of them is in use, none of them is touched. This applies to deleting (also whole folders), replacing on import and editing.
 - **Deleting or importing several files at once:** each database is handled before its `-wal` and `-shm` files, which are skipped if the database itself couldn't be deleted or replaced. "N of M files were imported" is translated now.
 
 ## Credit

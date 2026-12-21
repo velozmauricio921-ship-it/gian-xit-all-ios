@@ -1,6 +1,6 @@
 //
 //  WQAccess.h
-//  GIAN XIT
+//  GIAN XITs
 //
 //  File access outside the sandbox through the worse_query technique by
 //  Taj C (forcequit), https://github.com/forcequitOS/worse_query,
@@ -27,7 +27,7 @@ void wq_set_access_route(WQAccessRoute route);
 
 // Whether worse_query can work on this device at all: NO before iOS 26,
 // without an App Group, or after Apple patched it (iOS 27.3 beta 2+). Where
-// it is NO, hotd0g is the only access route and GIAN XIT lists containers
+// it is NO, hotd0g is the only access route and GIAN XITs lists containers
 // directly instead of running a full inode scan.
 BOOL wq_worse_query_available(void);
 // Whether this iOS build has worse_query at all (iOS 26 up to 27.3 beta 1),

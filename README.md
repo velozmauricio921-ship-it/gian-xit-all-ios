@@ -73,7 +73,7 @@ Tested by the maintainer on:
 | iPad Air 2 (iPad5,3) | iPadOS 15.8.8 | hotd0g (signed, and TrollStore) |
 
 hotd0g was tested with a free certificate, and with TrollStore Lite using
-GIAN XIT-trollstore.tipa (WQFiles.ipa has no application-identifier, which
+GIAN XITs-trollstore.tipa (WQFiles.ipa has no application-identifier, which
 hotd0g needs at least on iOS 16 and 17). Users have also reported WQ Files
 working on iOS 26.5, 26.7.3, 27.2 and 27.3 beta 1. On iOS 27.3 beta 2 or later,
 and on iOS 15 to 18, hotd0g is used; see [Access routes](#access-routes) for
@@ -586,7 +586,7 @@ Colors are `#RRGGBB` or `#RRGGBBAA`. Unknown keys are ignored, files over 64 KB 
 
 Before a regular file is overwritten or deleted, its contents are copied to
 **Backups** are kept in private app storage and are not exposed in iOS Files.
-Long-press a backup in GIAN XIT to restore it to its original location.
+Long-press a backup in GIAN XITs to restore it to its original location.
 **Recently Deleted** (in the
 Backups tab, or under Tools in the classic design) lists the backed-up files whose original is gone,
 newest first: restore one to where it was (missing folders are created), or
@@ -760,7 +760,7 @@ https://raw.githubusercontent.com/kolbicz/WQFiles/main/source.json
 ```
 
 Or download `WQFiles.ipa` from [Releases](https://github.com/kolbicz/WQFiles/releases) and sign it yourself.
-With TrollStore or TrollStore Lite, install `GIAN XIT-trollstore.tipa` instead.
+With TrollStore or TrollStore Lite, install `GIAN XITs-trollstore.tipa` instead.
 
 **[Sideload WQ Files properly](docs/sideloading.md)** compares the tools
 (AltStore, SideStore, Impactor, Sideloadly, LiveContainer, certificate

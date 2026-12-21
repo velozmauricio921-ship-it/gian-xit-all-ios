@@ -1,6 +1,6 @@
 //
 //  WQMediaStream.m
-//  GIAN XIT
+//  GIAN XITs
 //
 
 #import "WQMediaStream.h"

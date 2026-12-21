@@ -1,9 +1,9 @@
 //
 //  WQInspector.h
-//  GIAN XIT
+//  GIAN XITs
 //
 //  Custom inspectors (#45): small read-only JavaScript programs the user
-//  installs in Documents/Inspectors (visible in the Files app). GIAN XIT
+//  installs in Documents/Inspectors (visible in the Files app). GIAN XITs
 //  ships only the runtime and a generic table; no app-specific scripts.
 //
 //  One folder per inspector:

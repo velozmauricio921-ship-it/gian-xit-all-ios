@@ -1,6 +1,6 @@
 //
 //  WQPatch.m
-//  GIAN XIT patch catalogue, Apply/Restore and DM/3105 import.
+//  GIAN XITs patch catalogue, Apply/Restore and DM/3105 import.
 //
 
 #import "WQPatch.h"
@@ -845,7 +845,7 @@ typedef NS_ENUM(NSInteger, WQPatchPickerMode) { WQPatchPickerDM, WQPatchPicker31
     _cardBackgroundImage = wq_patch_card_background(wq_patch_card_background_cache_path());
         _serverImageDownloadsInFlight = [NSMutableSet new];
     self.navigationItem.largeTitleDisplayMode = UINavigationItemLargeTitleDisplayModeNever;
-    self.tableView.backgroundColor = [UIColor colorWithRed:0.018 green:0.035 blue:0.055 alpha:1.0];
+    self.tableView.backgroundColor = [UIColor colorWithRed:0.016 green:0.008 blue:0.015 alpha:1.0];
     self.tableView.separatorStyle = UITableViewCellSeparatorStyleNone;
     self.tableView.rowHeight = 176;
     self.tableView.estimatedRowHeight = 176;
@@ -1012,13 +1012,13 @@ typedef NS_ENUM(NSInteger, WQPatchPickerMode) { WQPatchPickerDM, WQPatchPicker31
     _bannerView = gifBanner;
     gifBanner.translatesAutoresizingMaskIntoConstraints = NO;
     gifBanner.contentMode = UIViewContentModeScaleAspectFill;
-    gifBanner.backgroundColor = [UIColor colorWithRed:0.05 green:0.15 blue:0.19 alpha:1.0];
+    gifBanner.backgroundColor = [UIColor colorWithRed:0.075 green:0.012 blue:0.025 alpha:1.0];
     UIView *bannerFrame = [UIView new];
     bannerFrame.translatesAutoresizingMaskIntoConstraints = NO;
     bannerFrame.clipsToBounds = YES;
     bannerFrame.layer.cornerRadius = 22;
     bannerFrame.layer.borderWidth = 1.2;
-    bannerFrame.layer.borderColor = [UIColor colorWithRed:0.10 green:0.79 blue:0.92 alpha:0.82].CGColor;
+    bannerFrame.layer.borderColor = [UIColor colorWithRed:0.94 green:0.16 blue:0.22 alpha:0.82].CGColor;
     [bannerFrame addSubview:gifBanner];
     [NSLayoutConstraint activateConstraints:@[
         [bannerFrame.heightAnchor constraintEqualToConstant:220],
@@ -1045,8 +1045,8 @@ typedef NS_ENUM(NSInteger, WQPatchPickerMode) { WQPatchPickerDM, WQPatchPicker31
     ]];
     UILabel *heroBrand = [UILabel new];
     heroBrand.translatesAutoresizingMaskIntoConstraints = NO;
-    heroBrand.text = WQLocalized(@"GIAN XIT");
-    heroBrand.textColor = [UIColor colorWithRed:0.10 green:0.79 blue:0.92 alpha:1.0];
+    heroBrand.text = WQLocalized(@"GIAN XITs");
+    heroBrand.textColor = [UIColor colorWithRed:0.94 green:0.16 blue:0.22 alpha:1.0];
     heroBrand.font = [UIFont systemFontOfSize:11 weight:UIFontWeightHeavy];
     [bannerFrame addSubview:heroBrand];
     [NSLayoutConstraint activateConstraints:@[
@@ -1070,14 +1070,14 @@ typedef NS_ENUM(NSInteger, WQPatchPickerMode) { WQPatchPickerDM, WQPatchPicker31
     }
 
     UILabel *brand = [UILabel new];
-    brand.text = WQLocalized(@"GIAN XIT");
-    brand.textColor = [UIColor colorWithRed:0.10 green:0.79 blue:0.92 alpha:1.0];
+    brand.text = WQLocalized(@"GIAN XITs");
+    brand.textColor = [UIColor colorWithRed:0.94 green:0.16 blue:0.22 alpha:1.0];
     brand.font = [UIFont systemFontOfSize:20 weight:UIFontWeightHeavy];
     brand.adjustsFontForContentSizeCategory = YES;
     brand.numberOfLines = 1;
     UILabel *subtitle = [UILabel new];
     subtitle.text = [WQLocalized(_subcategory) uppercaseString];
-    subtitle.textColor = [UIColor colorWithRed:0.12 green:0.78 blue:0.88 alpha:1.0];
+    subtitle.textColor = [UIColor colorWithRed:0.98 green:0.30 blue:0.34 alpha:1.0];
     subtitle.font = [UIFont systemFontOfSize:9 weight:UIFontWeightBold];
     subtitle.adjustsFontForContentSizeCategory = YES;
     subtitle.numberOfLines = 1;
@@ -1085,7 +1085,7 @@ typedef NS_ENUM(NSInteger, WQPatchPickerMode) { WQPatchPickerDM, WQPatchPicker31
     addConfiguration.image = [UIImage systemImageNamed:@"plus"];
     addConfiguration.buttonSize = UIButtonConfigurationSizeMedium;
     addConfiguration.contentInsets = NSDirectionalEdgeInsetsZero;
-    addConfiguration.baseForegroundColor = [UIColor colorWithRed:0.10 green:0.79 blue:0.92 alpha:1.0];
+    addConfiguration.baseForegroundColor = [UIColor colorWithRed:0.94 green:0.16 blue:0.22 alpha:1.0];
     UIButton *addButton = [UIButton buttonWithConfiguration:addConfiguration primaryAction:nil];
     addButton.menu = _addMenu;
     addButton.showsMenuAsPrimaryAction = YES;
@@ -1095,10 +1095,10 @@ typedef NS_ENUM(NSInteger, WQPatchPickerMode) { WQPatchPickerDM, WQPatchPicker31
     ]];
     UIButton *refreshButton = [UIButton buttonWithType:UIButtonTypeSystem];
     [refreshButton setImage:[UIImage systemImageNamed:@"arrow.clockwise"] forState:UIControlStateNormal];
-    refreshButton.tintColor = [UIColor colorWithRed:0.10 green:0.79 blue:0.92 alpha:1.0];
+    refreshButton.tintColor = [UIColor colorWithRed:0.94 green:0.16 blue:0.22 alpha:1.0];
     refreshButton.layer.cornerRadius = 20;
     refreshButton.layer.borderWidth = 1;
-    refreshButton.layer.borderColor = [UIColor colorWithRed:0.10 green:0.79 blue:0.92 alpha:0.55].CGColor;
+    refreshButton.layer.borderColor = [UIColor colorWithRed:0.94 green:0.16 blue:0.22 alpha:0.55].CGColor;
     refreshButton.accessibilityLabel = @"Refresh patches";
     [refreshButton addTarget:self action:@selector(refreshCatalog) forControlEvents:UIControlEventTouchUpInside];
     [NSLayoutConstraint activateConstraints:@[
@@ -1119,7 +1119,7 @@ typedef NS_ENUM(NSInteger, WQPatchPickerMode) { WQPatchPickerDM, WQPatchPicker31
     brandIcon.contentMode = UIViewContentModeScaleAspectFill;
     brandIcon.layer.cornerRadius = 25;
     brandIcon.layer.borderWidth = 2;
-    brandIcon.layer.borderColor = [UIColor colorWithRed:0.08 green:0.78 blue:0.88 alpha:0.90].CGColor;
+    brandIcon.layer.borderColor = [UIColor colorWithRed:0.89 green:0.16 blue:0.22 alpha:0.90].CGColor;
     brandIcon.clipsToBounds = YES;
     [NSLayoutConstraint activateConstraints:@[
         [brandIcon.widthAnchor constraintEqualToConstant:50], [brandIcon.heightAnchor constraintEqualToConstant:50],
@@ -1143,17 +1143,17 @@ typedef NS_ENUM(NSInteger, WQPatchPickerMode) { WQPatchPickerDM, WQPatchPicker31
 
     UIView *statusCard = [UIView new];
     statusCard.translatesAutoresizingMaskIntoConstraints = NO;
-    statusCard.backgroundColor = [UIColor colorWithRed:0.025 green:0.065 blue:0.085 alpha:1.0];
+    statusCard.backgroundColor = [UIColor colorWithRed:0.045 green:0.012 blue:0.022 alpha:1.0];
     statusCard.layer.cornerRadius = 19;
     statusCard.layer.cornerCurve = kCACornerCurveContinuous;
     statusCard.layer.borderWidth = 1;
-    statusCard.layer.borderColor = [UIColor colorWithRed:0.10 green:0.57 blue:0.65 alpha:0.55].CGColor;
+    statusCard.layer.borderColor = [UIColor colorWithRed:0.58 green:0.09 blue:0.15 alpha:0.55].CGColor;
 
     UILabel *statusTitle = [UILabel new];
     statusTitle.text = WQLocalized(@"Device Status").uppercaseString;
-    statusTitle.textColor = [UIColor colorWithRed:0.10 green:0.78 blue:0.89 alpha:1.0];
+    statusTitle.textColor = [UIColor colorWithRed:0.94 green:0.16 blue:0.22 alpha:1.0];
     statusTitle.font = [UIFont systemFontOfSize:10 weight:UIFontWeightBold];
-    statusTitle.adjustsFontForContentSizeCategory = YES;
+    statusTitle.adjustsFontSizeToFitWidth = YES;
 
     NSString *deviceLine = wq_device_line();
     NSRange osMarker = [deviceLine rangeOfString:@" · iOS "];
@@ -1170,8 +1170,8 @@ typedef NS_ENUM(NSInteger, WQPatchPickerMode) { WQPatchPickerDM, WQPatchPicker31
         if (formatted.length) keyTimeRemaining = formatted;
     }
     NSArray<NSArray<NSString *> *> *rows = @[
-        @[@"apple.logo", @"iOS", UIDevice.currentDevice.systemVersion, @"0.15,0.78,0.89"],
-        @[@"iphone", @"Device", deviceName, @"0.10,0.72,0.85"],
+        @[@"apple.logo", @"iOS", UIDevice.currentDevice.systemVersion, @"0.94,0.16,0.22"],
+        @[@"iphone", @"Device", deviceName, @"0.88,0.12,0.20"],
         @[@"checkmark.seal.fill", @"Supported", WQLocalized(@"Supported").uppercaseString, @"0.16,0.82,0.47"],
         @[@"hourglass", @"Key", keyTimeRemaining, @"0.10,0.78,0.89"],
     ];
@@ -1224,16 +1224,16 @@ typedef NS_ENUM(NSInteger, WQPatchPickerMode) { WQPatchPickerDM, WQPatchPicker31
     categoryLabel.minimumScaleFactor = 0.8;
     UIView *brandBadge = [UIView new];
     brandBadge.translatesAutoresizingMaskIntoConstraints = NO;
-    brandBadge.backgroundColor = [UIColor colorWithRed:0.03 green:0.16 blue:0.20 alpha:0.9];
+    brandBadge.backgroundColor = [UIColor colorWithRed:0.18 green:0.02 blue:0.04 alpha:0.9];
     brandBadge.layer.cornerRadius = 16;
     brandBadge.layer.borderWidth = 1;
-    brandBadge.layer.borderColor = [UIColor colorWithRed:0.10 green:0.79 blue:0.92 alpha:0.65].CGColor;
+    brandBadge.layer.borderColor = [UIColor colorWithRed:0.94 green:0.16 blue:0.22 alpha:0.65].CGColor;
     UIImageView *badgeIcon = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:@"checkmark.seal.fill"]];
     badgeIcon.translatesAutoresizingMaskIntoConstraints = NO;
-    badgeIcon.tintColor = [UIColor colorWithRed:0.10 green:0.79 blue:0.92 alpha:1.0];
+    badgeIcon.tintColor = [UIColor colorWithRed:0.94 green:0.16 blue:0.22 alpha:1.0];
     UILabel *badgeTitle = [UILabel new];
-    badgeTitle.text = WQLocalized(@"GIAN XIT");
-    badgeTitle.textColor = [UIColor colorWithRed:0.10 green:0.79 blue:0.92 alpha:1.0];
+    badgeTitle.text = WQLocalized(@"GIAN XITs");
+    badgeTitle.textColor = [UIColor colorWithRed:0.94 green:0.16 blue:0.22 alpha:1.0];
     badgeTitle.font = [UIFont systemFontOfSize:10 weight:UIFontWeightHeavy];
     UIStackView *badgeContent = [[UIStackView alloc] initWithArrangedSubviews:@[badgeIcon, badgeTitle]];
     badgeContent.translatesAutoresizingMaskIntoConstraints = NO;
@@ -1257,7 +1257,7 @@ typedef NS_ENUM(NSInteger, WQPatchPickerMode) { WQPatchPickerDM, WQPatchPicker31
 
     UIImageView *keyClock = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:@"clock"]];
     keyClock.translatesAutoresizingMaskIntoConstraints = NO;
-    keyClock.tintColor = [UIColor colorWithRed:0.10 green:0.79 blue:0.92 alpha:1.0];
+    keyClock.tintColor = [UIColor colorWithRed:0.94 green:0.16 blue:0.22 alpha:1.0];
     [NSLayoutConstraint activateConstraints:@[
         [keyClock.widthAnchor constraintEqualToConstant:18], [keyClock.heightAnchor constraintEqualToConstant:18],
     ]];
@@ -1277,7 +1277,7 @@ typedef NS_ENUM(NSInteger, WQPatchPickerMode) { WQPatchPickerDM, WQPatchPicker31
     keyTimeLeading.axis = UILayoutConstraintAxisHorizontal;
     keyTimeLeading.alignment = UIStackViewAlignmentCenter;
     keyTimeLeading.spacing = 9;
-    UIStackView *keyTimeRow = [[UIStackView alloc] initWithArrangedSubviews:@[keyTimeLeading, keyTimeSpacer, keyTimeValue]];
+    UIStackView *keyTimeRow = [[UIStackView alloc] initWithArrangedSubviews:@[ keyTimeLeading, keyTimeSpacer, keyTimeValue]];
     keyTimeRow.axis = UILayoutConstraintAxisHorizontal;
     keyTimeRow.alignment = UIStackViewAlignmentCenter;
     keyTimeRow.spacing = 8;
@@ -1286,7 +1286,7 @@ typedef NS_ENUM(NSInteger, WQPatchPickerMode) { WQPatchPickerDM, WQPatchPicker31
 
     UILabel *options = [UILabel new];
     options.text = WQLocalized(@"Patch Options").uppercaseString;
-    options.textColor = [UIColor colorWithRed:0.10 green:0.78 blue:0.89 alpha:1.0];
+    options.textColor = [UIColor colorWithRed:0.94 green:0.16 blue:0.22 alpha:1.0];
     options.font = [UIFont systemFontOfSize:12 weight:UIFontWeightHeavy];
     UILabel *hint = [UILabel new];
     hint.text = WQLocalized(@"Select to enable").uppercaseString;
@@ -1294,7 +1294,7 @@ typedef NS_ENUM(NSInteger, WQPatchPickerMode) { WQPatchPickerDM, WQPatchPicker31
     hint.font = [UIFont systemFontOfSize:9 weight:UIFontWeightSemibold];
     UIView *rule = [UIView new];
     rule.translatesAutoresizingMaskIntoConstraints = NO;
-    rule.backgroundColor = [UIColor colorWithRed:0.10 green:0.79 blue:0.92 alpha:0.78];
+    rule.backgroundColor = [UIColor colorWithRed:0.94 green:0.16 blue:0.22 alpha:0.78];
     [rule.heightAnchor constraintEqualToConstant:1].active = YES;
     UIStackView *optionsRow = [[UIStackView alloc] initWithArrangedSubviews:@[options, rule, hint]];
     optionsRow.axis = UILayoutConstraintAxisHorizontal;
@@ -1495,11 +1495,11 @@ typedef NS_ENUM(NSInteger, WQPatchPickerMode) { WQPatchPickerDM, WQPatchPicker31
     NSDictionary *patch = _patches[patchIndex];
     UIView *card = [UIView new];
     card.translatesAutoresizingMaskIntoConstraints = NO;
-    card.backgroundColor = [UIColor colorWithRed:0.025 green:0.065 blue:0.085 alpha:1.0];
+    card.backgroundColor = [UIColor colorWithRed:0.045 green:0.012 blue:0.022 alpha:1.0];
     card.layer.cornerRadius = 17;
     card.layer.cornerCurve = kCACornerCurveContinuous;
     card.layer.borderWidth = 1;
-    card.layer.borderColor = [UIColor colorWithRed:0.10 green:0.79 blue:0.92 alpha:0.82].CGColor;
+    card.layer.borderColor = [UIColor colorWithRed:0.94 green:0.16 blue:0.22 alpha:0.82].CGColor;
     card.clipsToBounds = YES;
 
     NSString *packageImagePath = wq_patch_server_image_cache_path(patch[@"serverPackageID"], patch[@"serverImageExtension"]);
@@ -1533,11 +1533,11 @@ typedef NS_ENUM(NSInteger, WQPatchPickerMode) { WQPatchPickerDM, WQPatchPicker31
     UIImageView *targetIcon = [[UIImageView alloc] initWithImage:targetImage];
     targetIcon.translatesAutoresizingMaskIntoConstraints = NO;
     targetIcon.contentMode = UIViewContentModeScaleAspectFit;
-    targetIcon.tintColor = [UIColor colorWithRed:0.10 green:0.79 blue:0.92 alpha:1.0];
-    targetIcon.backgroundColor = [UIColor colorWithRed:0.02 green:0.16 blue:0.20 alpha:0.88];
+    targetIcon.tintColor = [UIColor colorWithRed:0.94 green:0.16 blue:0.22 alpha:1.0];
+    targetIcon.backgroundColor = [UIColor colorWithRed:0.20 green:0.025 blue:0.04 alpha:0.88];
     targetIcon.layer.cornerRadius = 11;
     targetIcon.layer.borderWidth = 1;
-    targetIcon.layer.borderColor = [UIColor colorWithRed:0.10 green:0.79 blue:0.92 alpha:0.7].CGColor;
+    targetIcon.layer.borderColor = [UIColor colorWithRed:0.94 green:0.16 blue:0.22 alpha:0.7].CGColor;
     [NSLayoutConstraint activateConstraints:@[
         [targetIcon.widthAnchor constraintEqualToConstant:42], [targetIcon.heightAnchor constraintEqualToConstant:42],
     ]];
@@ -1558,7 +1558,7 @@ typedef NS_ENUM(NSInteger, WQPatchPickerMode) { WQPatchPickerDM, WQPatchPicker31
         toggle.transform = CGAffineTransformMakeScale(0.9, 0.9);
         toggle.tag = (NSInteger)patchIndex;
         toggle.on = applied;
-        toggle.onTintColor = [UIColor colorWithRed:0.10 green:0.79 blue:0.92 alpha:1.0];
+        toggle.onTintColor = [UIColor colorWithRed:0.94 green:0.16 blue:0.22 alpha:1.0];
         [toggle addTarget:self action:@selector(switchChanged:) forControlEvents:UIControlEventValueChanged];
         [controlItems addObject:toggle];
     }
@@ -1615,7 +1615,7 @@ typedef NS_ENUM(NSInteger, WQPatchPickerMode) { WQPatchPickerDM, WQPatchPicker31
         [content.leadingAnchor constraintEqualToAnchor:card.leadingAnchor constant:18],
         [content.trailingAnchor constraintEqualToAnchor:card.trailingAnchor constant:-18],
         [content.topAnchor constraintEqualToAnchor:card.topAnchor constant:15],
-        [content.bottomAnchor constraintLessThanOrEqualToAnchor:card.bottomAnchor constant:-14],
+        [content.bottomAnchor constraintEqualToAnchor:card.bottomAnchor constant:-14],
     ]];
     return card;
 }

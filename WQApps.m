@@ -1,6 +1,6 @@
 //
 //  WQApps.m
-//  GIAN XIT app backup and restore manager
+//  GIAN XITs app backup and restore manager
 //  GPL-3.0-or-later.
 //
 
@@ -999,7 +999,7 @@ static NSString *wq_make_backup_tolerating(NSString *bundleID, NSString *contain
     NSArray<NSString *> *top = wq_list(container, &listError);
     if (!top) {
         [fm removeItemAtPath:staging error:nil];
-        if (error) *error = WQLocalizedFormat(@"GIAN XIT has no access to the app's data right now (%@). Nothing was backed up; try again.",
+        if (error) *error = WQLocalizedFormat(@"GIAN XITs has no access to the app's data right now (%@). Nothing was backed up; try again.",
                                               listError ?: @"no token");
         return nil;
     }
@@ -1287,7 +1287,7 @@ static NSString *wq_shortcut_app_container(NSString *bundleID, BOOL extensions, 
         return nil;
     }
     if ([bundleID isEqualToString:NSBundle.mainBundle.bundleIdentifier]) {
-        if (error) *error = WQLocalized(@"GIAN XIT' own data can't be cleaned or backed up with this action.");
+        if (error) *error = WQLocalized(@"GIAN XITs' own data can't be cleaned or backed up with this action.");
         return nil;
     }
     if (!wq_display_names_loaded()) wq_load_display_names();
@@ -1299,7 +1299,7 @@ static NSString *wq_shortcut_app_container(NSString *bundleID, BOOL extensions, 
         BOOL extension = extensions && [path hasPrefix:@"/private/var/mobile/Containers/Data/PluginKitPlugin/"];
         if (!app && !extension) continue;
         if (![wq_bundle_id_for_container(path) isEqualToString:bundleID]) continue;
-        if ([[path stringByResolvingSymlinksInPath] isEqualToString:home]) continue;   // never GIAN XIT itself
+        if ([[path stringByResolvingSymlinksInPath] isEqualToString:home]) continue;   // never GIAN XITs itself
         // The database also remembers folders of earlier installs: the one
         // that still exists is the app's.
         if (wq_grant(path) && wq_stat(path, &st) && S_ISDIR(st.st_mode)) { found = path; break; }
@@ -1396,7 +1396,7 @@ WQShortcutResult *wq_shortcut_clean_all_caches(void)
             }
             roots++;
             for (NSString *container in containers) { @autoreleasepool {
-                if ([[container stringByResolvingSymlinksInPath] isEqualToString:home]) continue;   // never GIAN XIT itself
+                if ([[container stringByResolvingSymlinksInPath] isEqualToString:home]) continue;   // never GIAN XITs itself
                 struct stat st;
                 if (!(wq_grant(container) && wq_stat(container, &st) && S_ISDIR(st.st_mode))) { skipped++; continue; }
                 NSString *bundleID = wq_container_label(container);
@@ -1484,7 +1484,7 @@ WQShortcutResult *wq_shortcut_backup_group(NSString *groupID)
     });
 }
 
-// Restores one of GIAN XIT' own backups, named by its folder (as List App
+// Restores one of GIAN XITs' own backups, named by its folder (as List App
 // Backups gives it), into the app or App Group it belongs to. The same restore
 // as in the app, with its safety backup and rollback. What the app asks about
 // first, a shortcut can't answer: such a backup is refused here.
@@ -1507,7 +1507,7 @@ WQShortcutResult *wq_shortcut_restore_backup(NSString *backupPath)
         // The app labels it and a person decides; a shortcut can't.
         if ([manifest[kBackupTakenWhileChanging] isEqual:@YES]) {
             wq_log(@"shortcut: backup %@ of %@ was taken while the app was writing; left to the app", backup.lastPathComponent, identifier);
-            return wq_shortcut_failure(WQLocalized(@"This backup is unverified or was changed after it was made. Restore it in GIAN XIT, which shows what is different and asks first."));
+            return wq_shortcut_failure(WQLocalized(@"This backup is unverified or was changed after it was made. Restore it in GIAN XITs, which shows what is different and asks first."));
         }
         NSDictionary *approved = nil;
         NSDictionary *edited = verified ? wq_backup_edited_parts(backup, identifier, &approved, NULL, &error) : nil;
@@ -1516,7 +1516,7 @@ WQShortcutResult *wq_shortcut_restore_backup(NSString *backupPath)
         if (!verified || edited.count) {
             wq_log(@"shortcut: backup %@ of %@ is %@; left to the app", backup.lastPathComponent, identifier,
                    verified ? @"edited" : @"unverified");
-            return wq_shortcut_failure(WQLocalized(@"This backup is unverified or was changed after it was made. Restore it in GIAN XIT, which shows what is different and asks first."));
+            return wq_shortcut_failure(WQLocalized(@"This backup is unverified or was changed after it was made. Restore it in GIAN XITs, which shows what is different and asks first."));
         }
         BOOL group = WQAppsSupportIsGroupID(identifier);
         dev_t device = 0;
@@ -1555,7 +1555,7 @@ WQShortcutResult *wq_shortcut_list_backups(NSString *identifier)
         NSMutableArray<NSString *> *paths = [NSMutableArray new];
         // Newest first, as the app lists them, but only what Restore App
         // Backup takes: no unverified backup and no copy taken while the app
-        // was writing. The copies GIAN XIT keeps of the data from before a
+        // was writing. The copies GIAN XITs keeps of the data from before a
         // restore are left out too: with them, "restore the first item" run
         // twice undid itself.
         for (NSDictionary *backup in wq_app_backups(identifier)) {
@@ -1633,7 +1633,7 @@ static BOOL wq_dir_size_cancellable(NSString *dir, NSString *taskID, WQScanCance
         prompt = WQLocalizedFormat(@"Last scanned %@ · Pull to refresh", date);
     }
     _busy = _scanning || _mutating;   // a scan from another screen must not unlock a running restore
-    if (_scanTask.persistenceFailed) prompt = WQLocalized(@"Could not save scan state. Keep GIAN XIT open.");
+    if (_scanTask.persistenceFailed) prompt = WQLocalized(@"Could not save scan state. Keep GIAN XITs open.");
     // The iPad's tab bar sits where the prompt is drawn: the list shows it then.
     BOOL covered = wq_tab_bar_covers_prompt(self);
     if (covered) self.navigationItem.prompt = nil;
@@ -1966,7 +1966,7 @@ static void WQAppScanWatch(WQScanCancellation *cancellation, NSUInteger lastSeri
             return a.bytes > b.bytes ? NSOrderedAscending : (a.bytes < b.bytes ? NSOrderedDescending : NSOrderedSame);
         }];
         NSString *note = nil;
-        if (!containers && !wq_app_group() && wq_worse_query_supported_os()) note = WQLocalized(@"GIAN XIT has no App Group, so it can't open other apps' folders. Re-sign it with a tool that keeps the App Group (see Signing in the README).");
+        if (!containers && !wq_app_group() && wq_worse_query_supported_os()) note = WQLocalized(@"GIAN XITs has no App Group, so it can't open other apps' folders. Re-sign it with a tool that keeps the App Group (see Signing in the README).");
         else if (!containers && !wq_worse_query_available())
             note = WQLocalizedFormat(@"Apps aren't listed: on this iOS version hotd0g is the only access route and it couldn't list them (%@). Use Settings → Troubleshooting → hotd0g Local Setup, and see Log.", wq_hotdog_status());
         else if (!containers && wq_full_scan_was_declined()) note = WQLocalized(@"Apps aren't listed yet: this needs a scan of all files. Pull down to start it.");
@@ -2382,7 +2382,7 @@ static void WQAppScanWatch(WQScanCancellation *cancellation, NSUInteger lastSeri
     // Files and folders are asked for separately: one picker for both left
     // nothing selectable on some devices (issue #72).
     UIAlertController *ask = wq_alert_controller(@"Import as Backup…",
-        app.isGroup ? @"Choose an App Group backup shared from GIAN XIT: its ZIP file, or the unpacked folder."
+        app.isGroup ? @"Choose an App Group backup shared from GIAN XITs: its ZIP file, or the unpacked folder."
                     : @"Choose a ZIP or Apps Manager .adbk file, or a folder that holds Documents or Library.",
         UIAlertControllerStyleActionSheet);
     [ask addAction:wq_alert_action(@"File", UIAlertActionStyleDefault, ^(UIAlertAction *__unused a) {
@@ -2684,7 +2684,7 @@ static void wq_import_discard_copy(NSURL *url)
         dispatch_async(dispatch_get_main_queue(), ^{
             [self setBusy:NO status:nil];
             if (!groups.count) {
-                wq_alert(self, @"No App Groups", WQVerbatim(WQLocalizedFormat(@"GIAN XIT found no App Group folder for %@ that it can open.", app.name)));
+                wq_alert(self, @"No App Groups", WQVerbatim(WQLocalizedFormat(@"GIAN XITs found no App Group folder for %@ that it can open.", app.name)));
                 return;
             }
             UIAlertController *sheet = wq_alert_controller(WQVerbatim(WQLocalizedFormat(@"App Groups of %@", app.name)),
@@ -2774,7 +2774,7 @@ static void wq_import_discard_copy(NSURL *url)
         dispatch_async(dispatch_get_main_queue(), ^{
             [self setBusy:NO status:nil];
             if (!group) {
-                wq_alert(self, @"App Group not found", WQVerbatim(WQLocalizedFormat(@"GIAN XIT can't find the App Group %@ on this device. A group backup can only be restored into the group: install an app that uses it, open it once, then try again.", groupID)));
+                wq_alert(self, @"App Group not found", WQVerbatim(WQLocalizedFormat(@"GIAN XITs can't find the App Group %@ on this device. A group backup can only be restored into the group: install an app that uses it, open it once, then try again.", groupID)));
             } else if (!group.backups.count) {
                 wq_alert(self, @"No backup", WQVerbatim(WQLocalizedFormat(@"There is no complete backup of %@ to restore.", groupID)));
             } else {
@@ -2803,7 +2803,7 @@ static void wq_import_discard_copy(NSURL *url)
     WQAppItem *app = nil;
     for (WQAppItem *candidate in _apps) if ([candidate.bundleID isEqualToString:bid]) { app = candidate; break; }
     if (!app) {
-        wq_alert(self, @"App not found", WQVerbatim(WQLocalizedFormat(@"%@ isn't installed, or GIAN XIT can't reach its data. "
+        wq_alert(self, @"App not found", WQVerbatim(WQLocalizedFormat(@"%@ isn't installed, or GIAN XITs can't reach its data. "
                  "A backup can only be restored into the installed app: install it, open it once, then try again.", bid)));
     } else if (!app.backups.count) {
         wq_alert(self, @"No backup", WQVerbatim(WQLocalizedFormat(@"There is no complete backup of %@ to restore.", app.name)));
@@ -2840,7 +2840,7 @@ static void wq_import_discard_copy(NSURL *url)
 {
     NSString *path = backup[@"path"];
     NSString *warning = [backup[@"verified"] boolValue] ? @""
-        : WQLocalizedFormat(@"\n\nThis backup is unverified (%@). GIAN XIT will re-check its parts before changing anything.", backup[@"reason"] ?: WQLocalized(@"no typed manifest"));
+        : WQLocalizedFormat(@"\n\nThis backup is unverified (%@). GIAN XITs will re-check its parts before changing anything.", backup[@"reason"] ?: WQLocalized(@"no typed manifest"));
     NSString *body = app.isGroup ? [self groupRestoreBody:app label:wq_backup_label(backup) warning:warning]
         : wq_keep_before_restore()
         ? WQLocalizedFormat(@"Replaces the app's current Documents and Library with the backup from %@; tmp is left untouched. The current data is backed up first, and put back if anything fails. Close the app first: a running app can make the operation non-snapshot-consistent.%@", wq_backup_label(backup), warning)
@@ -2931,11 +2931,11 @@ static void wq_import_discard_copy(NSURL *url)
     NSString *what = [lines componentsJoinedByString:@"\n"];
     wq_log(@"restore %@: backup %@ was edited after it was made (%@)", app.bundleID, path.lastPathComponent,
            what.length ? what : parts);
-    NSString *body = WQLocalizedFormat(@"The files in %@ of this backup changed after GIAN XIT made it, for example because files from another backup were put in. Restore the backup as it is now? The app's current data is still backed up first.", parts);
+    NSString *body = WQLocalizedFormat(@"The files in %@ of this backup changed after GIAN XITs made it, for example because files from another backup were put in. Restore the backup as it is now? The app's current data is still backed up first.", parts);
     if (what.length) body = [body stringByAppendingFormat:@"\n\n%@", what];
     // Backups made before 0.9.31 have no file list, so there's nothing to name.
     if (lines.count < sorted.count)
-        body = [body stringByAppendingFormat:@"\n\n%@", WQLocalized(@"This backup was made before GIAN XIT 0.9.31, so it can't show which files changed. Newer backups list them here.")];
+        body = [body stringByAppendingFormat:@"\n\n%@", WQLocalized(@"This backup was made before GIAN XITs 0.9.31, so it can't show which files changed. Newer backups list them here.")];
     UIAlertController *alert = wq_alert_controller(@"Backup was edited", body, UIAlertControllerStyleAlert);
     [alert addAction:wq_alert_action(@"Cancel", UIAlertActionStyleCancel, nil)];
     [alert addAction:wq_alert_action(@"Restore Anyway", UIAlertActionStyleDestructive, ^(UIAlertAction *__unused a) {
@@ -3252,7 +3252,7 @@ static NSDictionary<NSString *, NSArray<NSString *> *> *wq_compare_backup_with_l
     if (!wq_validate_backup(backup, bundleID, YES, &parts, &manifest, NULL, error)) return nil;
     wq_grant(container);
     if (!wq_list(container, NULL)) {
-        if (error) *error = WQLocalized(@"GIAN XIT has no access to the current data right now. Try again.");
+        if (error) *error = WQLocalized(@"GIAN XITs has no access to the current data right now. Try again.");
         return nil;
     }
     BOOL group = WQAppsSupportIsGroupID(bundleID);
@@ -3461,8 +3461,8 @@ NSString *wq_recover_interrupted_restore(void)
         if (!keptChanging || tolerate) { [self finish:title message:message]; return; }
         [self setBusy:NO status:nil];
         NSString *body = app.isGroup
-            ? WQLocalizedFormat(@"The files in the App Group %@ kept changing, so GIAN XIT could not make a clean copy of the current data before the restore. Nothing was changed.\n\nClose every app that uses the group and try again. Or restore anyway: the copy of the current data is then taken as it is, and files being written at that moment may be incomplete in it. That copy is only needed to put the current data back.", app.bundleID)
-            : WQLocalizedFormat(@"%@ kept changing its files, so GIAN XIT could not make a clean copy of the current data before the restore. Nothing was changed.\n\nClose the app (swipe it away in the app switcher), wait a moment and try again. Or restore anyway: the copy of the current data is then taken as it is, and files being written at that moment may be incomplete in it. That copy is only needed to put the current data back.", app.name);
+            ? WQLocalizedFormat(@"The files in the App Group %@ kept changing, so GIAN XITs could not make a clean copy of the current data before the restore. Nothing was changed.\n\nClose every app that uses the group and try again. Or restore anyway: the copy of the current data is then taken as it is, and files being written at that moment may be incomplete in it. That copy is only needed to put the current data back.", app.bundleID)
+            : WQLocalizedFormat(@"%@ kept changing its files, so GIAN XITs could not make a clean copy of the current data before the restore. Nothing was changed.\n\nClose the app (swipe it away in the app switcher), wait a moment and try again. Or restore anyway: the copy of the current data is then taken as it is, and files being written at that moment may be incomplete in it. That copy is only needed to put the current data back.", app.name);
         UIAlertController *ask = wq_alert_controller(@"Current Data Keeps Changing", body, UIAlertControllerStyleAlert);
         [ask addAction:wq_alert_action(@"Cancel", UIAlertActionStyleCancel, ^(UIAlertAction *__unused a) { [self refreshBackups]; })];
         [ask addAction:wq_alert_action(@"Try Again", UIAlertActionStyleDefault, ^(UIAlertAction *__unused a) {
@@ -3504,7 +3504,7 @@ static void wq_restore_backup(WQAppItem *app, NSString *backup, NSDictionary<NSS
         // Restoring nothing would empty the app's Documents and Library.
         // Older versions could save such an empty backup when access failed.
         *title = WQLocalized(@"Not restored");
-        *message = verified ? WQLocalized(@"This backup is empty (it was made while GIAN XIT had no access to the app). Restoring it would delete the app's data, so nothing was changed.")
+        *message = verified ? WQLocalized(@"This backup is empty (it was made while GIAN XITs had no access to the app). Restoring it would delete the app's data, so nothing was changed.")
                             : WQLocalized(@"The legacy backup is empty. Nothing was changed.");
         return;
     }

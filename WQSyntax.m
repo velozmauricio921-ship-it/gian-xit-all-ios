@@ -1,6 +1,6 @@
 //
 //  WQSyntax.m
-//  GIAN XIT
+//  GIAN XITs
 //
 
 #import "WQSyntax.h"

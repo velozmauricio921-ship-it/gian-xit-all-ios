@@ -1,6 +1,6 @@
 //
 //  WQLocalization.m
-//  GIAN XIT
+//  GIAN XITs
 //
 
 #import "WQLocalization.h"

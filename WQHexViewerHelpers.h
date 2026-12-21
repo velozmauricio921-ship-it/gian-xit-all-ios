@@ -1,6 +1,6 @@
 //
 //  WQHexViewerHelpers.h
-//  GIAN XIT
+//  GIAN XITs
 //
 //  Small Foundation-portable validation helpers for the hex viewer.
 //

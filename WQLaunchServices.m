@@ -1,6 +1,6 @@
 //
 //  WQLaunchServices.m
-//  GIAN XIT
+//  GIAN XITs
 //  GPL-3.0-or-later.
 //
 
@@ -1651,7 +1651,7 @@ NSArray<NSString *> *wq_ls_bundle_containers(void)
     }
 }
 
-// Apple's apps are named in GIAN XIT' language (the tables hold "Weather",
+// Apple's apps are named in GIAN XITs' language (the tables hold "Weather",
 // "Stocks"…); every other app keeps its name exactly, even when it happens to
 // match a UI key such as "Files" or "Delete" (review CR-31).
 static NSString *wq_present_name(NSString *bundleID, NSString *name)

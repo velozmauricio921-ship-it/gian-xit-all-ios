@@ -1,6 +1,6 @@
 //
 //  WQDir.h
-//  GIAN XIT folder browser interface
+//  GIAN XITs folder browser interface
 //
 
 #import <UIKit/UIKit.h>

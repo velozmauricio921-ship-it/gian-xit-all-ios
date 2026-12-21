@@ -1,6 +1,6 @@
 //
 //  WQCore.h
-//  GIAN XIT
+//  GIAN XITs
 //
 //  GPL-3.0-or-later.
 //

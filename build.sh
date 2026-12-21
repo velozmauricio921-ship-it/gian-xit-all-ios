@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds GIAN XIT.ipa (arm64, ad-hoc signed with the App Group entitlement;
+# Builds GIAN XITs.ipa (arm64, ad-hoc signed with the App Group entitlement;
 # re-sign with your sideloading tool, keeping an App Group).
 # The app policy is iOS 15.0 or later; the SDK version is intentionally not the
 # deployment target. Set WQFILES_FINAL_IPA to override the publication path.
@@ -8,7 +8,7 @@ set -euo pipefail
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 cd "$ROOT"
 MINIMUM_IOS_VERSION=15.0
-FINAL_IPA=${WQFILES_FINAL_IPA:-GIAN XIT.ipa}
+FINAL_IPA=${WQFILES_FINAL_IPA:-GIAN XITs.ipa}
 TROLLSTORE_IPA=${WQFILES_TROLLSTORE_IPA:-}
 
 # Publish only after the host regression suite passes. The packaged artifact
@@ -107,7 +107,7 @@ IPA_TMP=$(mktemp "$FINAL_DIR/.WQFiles.ipa.XXXXXX")
 rm -f -- "$IPA_TMP"
 TROLLSTORE_IPA_TMP=""
 if [[ -n "$TROLLSTORE_IPA" ]]; then
-    TROLLSTORE_IPA_TMP=$(mktemp "$(dirname -- "$TROLLSTORE_IPA")/.GIAN XIT-trollstore.ipa.XXXXXX")
+    TROLLSTORE_IPA_TMP=$(mktemp "$(dirname -- "$TROLLSTORE_IPA")/.GIAN XITs-trollstore.ipa.XXXXXX")
     rm -f -- "$TROLLSTORE_IPA_TMP"
 fi
 CHECK_DIR=""
@@ -243,7 +243,7 @@ validate_app() {
     local app_path=$1
     [[ -x "$app_path/WQFiles" ]] || fail "missing executable in $app_path"
     [[ -f "$app_path/Info.plist" ]] || fail "missing Info.plist in $app_path"
-    cmp -s "$ROOT/icons/AppIcon1024.png" "$app_path/AppIcon1024.png" || fail "missing GIAN XIT logo resource in $app_path"
+    cmp -s "$ROOT/icons/AppIcon1024.png" "$app_path/AppIcon1024.png" || fail "missing GIAN XITs logo resource in $app_path"
     cmp -s "$PATCHES_BANNER_SOURCE" "$app_path/PatchesBanner.gif" || fail "missing Patches banner GIF in $app_path"
         cmp -s "$ROOT/icons/src/segundo.gif" "$app_path/PatchCardBackground.gif" || fail "missing patch card background GIF in $app_path"
     [[ -f "$app_path/Metadata.appintents/extract.actionsdata" ]] || fail "missing Shortcuts metadata in $app_path"

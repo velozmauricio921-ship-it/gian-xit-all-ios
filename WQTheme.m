@@ -1,6 +1,6 @@
 //
 //  WQTheme.m
-//  GIAN XIT
+//  GIAN XITs
 //
 
 #import "WQTheme.h"
@@ -314,7 +314,7 @@ UIColor *wq_theme_accent(void)
     return [UIColor colorWithDynamicProvider:^UIColor *(UITraitCollection *traits) {
         WQTheme *theme = wq_active_theme();
         UIColor *accent = [theme appearanceDark:traits.userInterfaceStyle == UIUserInterfaceStyleDark].accent;
-        return accent ?: [UIColor colorWithRed:0.37 green:0.50 blue:1.0 alpha:1.0];
+        return accent ?: [UIColor colorWithRed:0.94 green:0.16 blue:0.22 alpha:1.0];
     }];
 }
 
@@ -446,7 +446,7 @@ typedef NS_ENUM(NSInteger, WQThemeSection) { WQThemeSectionThemes, WQThemeSectio
     if (section == WQThemeSectionPlain)
         return [NSString stringWithFormat:@"%@\n\n%@", WQLocalized(@"Plain Background: a plain black (or white) background instead of the colored one."),
                 WQLocalized(@"Colored Cards: the cards on the start screen take on the color of their icon, or the one color picked under Card Color.")];
-    return WQLocalized(@"A theme is a small .wqtheme file (JSON) with colors for dark and light mode. Export Current Colors gives you one to start from; the format is described in the README on GitHub. Open a .wqtheme file with GIAN XIT to install it.");
+    return WQLocalized(@"A theme is a small .wqtheme file (JSON) with colors for dark and light mode. Export Current Colors gives you one to start from; the format is described in the README on GitHub. Open a .wqtheme file with GIAN XITs to install it.");
 }
 
 - (NSString *)themeIDAtRow:(NSInteger)row

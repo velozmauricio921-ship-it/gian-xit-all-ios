@@ -1,6 +1,6 @@
 //
 //  WQTextSupport.h
-//  GIAN XIT
+//  GIAN XITs
 //
 //  Pure text helpers (no UIKit), so they can be tested.
 //

@@ -1,6 +1,6 @@
 //
 //  WQTrash.h
-//  GIAN XIT
+//  GIAN XITs
 //
 //  Recently Deleted: the backups (Backups/<stamp>/<original path>) of files
 //  whose original no longer exists, newest backup per original path. Nothing

@@ -1,6 +1,6 @@
 //
 //  WQPatch.h
-//  GIAN XIT
+//  GIAN XITs
 //
 
 #import <UIKit/UIKit.h>

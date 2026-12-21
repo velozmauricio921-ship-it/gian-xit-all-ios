@@ -1,6 +1,6 @@
 //
 //  WQSQLiteSupport.h
-//  GIAN XIT
+//  GIAN XITs
 //
 //  UIKit-free helpers of the SQLite viewer: how a column value is shown and
 //  whether it can be edited as text, and the CSV export. Header-only so the

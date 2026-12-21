@@ -1,6 +1,6 @@
 //
 //  WQAccess.m
-//  GIAN XIT
+//  GIAN XITs
 //
 //  Sandbox extension technique: worse_query by Taj C (forcequit),
 //  https://github.com/forcequitOS/worse_query, GPL-3.0-or-later.
@@ -454,7 +454,7 @@ static void wq_log_recovery_failure(NSString *libraryPath, int error, NSString *
         last = line;
         repeats = 0;
     }
-    wq_log(@"token cache recovery failed: %@; preserved contents retained. Every folder outside GIAN XIT is refused until this is repaired: Settings → Reset Access Cache.", line);
+    wq_log(@"token cache recovery failed: %@; preserved contents retained. Every folder outside GIAN XITs is refused until this is repaired: Settings → Reset Access Cache.", line);
 }
 
 static int64_t wq_query(NSString *target, BOOL altFlags)
@@ -842,7 +842,7 @@ static BOOL wq_grant_unchecked(NSString *path)
     // only disables it), for existing targets (lstat above already returned
     // for missing ones) under the roots it covers, and only after worse_query
     // failed, so the success path and its timing are unchanged. This is what
-    // keeps GIAN XIT working on iOS 27.3, where worse_query is patched.
+    // keeps GIAN XITs working on iOS 27.3, where worse_query is patched.
     if (handle < 0 && hotdog && !triedHotdog) {
         static dispatch_once_t announced;
         dispatch_once(&announced, ^{ wq_log(@"grant: worse_query refused a reachable path; trying hotd0g"); });
@@ -993,7 +993,7 @@ BOOL wq_is_backup_storage_path(NSString *path)
     return NO;
 }
 
-// A folder that holds backup storage (GIAN XIT' own Documents, its
+// A folder that holds backup storage (GIAN XITs' own Documents, its
 // container): renaming or moving it would take Backups and Recently Deleted
 // out of the app's reach and out of their protection.
 static BOOL wq_holds_backup_storage(NSString *path)
@@ -1839,7 +1839,7 @@ NSString *wq_permission_hint(NSString *path, BOOL forWriting)
     uid_t me = getuid();
     if (wq_stat_allows(&st, forWriting ? 2 : 4)) return nil;   // w / r
     NSString *owner = st.st_uid == 0 ? @"root" : [NSString stringWithFormat:@"uid %d", (int)st.st_uid];
-    return WQLocalizedFormat(@"This file belongs to %@ (mode %o) and only its owner may %@ it. GIAN XIT reaches the folder, but runs as mobile (uid %d), so no app can %@ this file.",
+    return WQLocalizedFormat(@"This file belongs to %@ (mode %o) and only its owner may %@ it. GIAN XITs reaches the folder, but runs as mobile (uid %d), so no app can %@ this file.",
             owner, st.st_mode & 07777, forWriting ? WQLocalized(@"change") : WQLocalized(@"read"), (int)me, forWriting ? WQLocalized(@"change") : WQLocalized(@"open"));
 }
 
@@ -3409,7 +3409,7 @@ static BOOL wq_fsgetpath_sees_others(fsid_t fsid, int64_t maxInode, double *idsP
             [areas addObject:wq_sample_area(path)];
         }
     }
-    wq_log(@"scan: fsgetpath sample: %lu of %lu ids resolve, %lu outside GIAN XIT (ids up to %lld, %.1f s)",
+    wq_log(@"scan: fsgetpath sample: %lu of %lu ids resolve, %lu outside GIAN XITs (ids up to %lld, %.1f s)",
            (unsigned long)resolved, (unsigned long)sampled, (unsigned long)foreign, (long long)maxInode,
            CFAbsoluteTimeGetCurrent() - started);
     if (areas.count) {
@@ -3751,12 +3751,12 @@ inodeScan:;
     if (cache && ![known[0] count]) {
         wq_log(@"scan: none of the remembered app containers resolve anymore (%lu dropped); checking whether ids still resolve", (unsigned long)dropped);
         if (!wq_fsgetpath_sees_others(fsid, maxInode, &sampleRate)) {
-            wq_log(@"scan: on this iOS version fsgetpath only resolves GIAN XIT' own files, so containers can't be found by scanning");
+            wq_log(@"scan: on this iOS version fsgetpath only resolves GIAN XITs' own files, so containers can't be found by scanning");
             return nil;
         }
     }
     if (!cache && !wq_fsgetpath_sees_others(fsid, maxInode, &sampleRate)) {
-        wq_log(@"scan: on this iOS version fsgetpath only resolves GIAN XIT' own files, so containers can't be found by scanning");
+        wq_log(@"scan: on this iOS version fsgetpath only resolves GIAN XITs' own files, so containers can't be found by scanning");
         return nil;
     }
     WQScanCancellation *stop = nil;

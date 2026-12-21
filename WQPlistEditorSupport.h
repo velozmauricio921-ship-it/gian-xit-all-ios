@@ -1,6 +1,6 @@
 //
 //  WQPlistEditorSupport.h
-//  GIAN XIT
+//  GIAN XITs
 //
 //  Portable limits shared by the property-list editor and its regression tests.
 //

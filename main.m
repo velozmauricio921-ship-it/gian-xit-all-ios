@@ -1,6 +1,6 @@
 //
 //  main.m
-//  GIAN XIT
+//  GIAN XITs
 //
 //  Proof-of-concept file browser for iOS 27 that reaches other containers
 //  through the worse_query sandbox escape by Taj C (forcequit),
@@ -116,7 +116,7 @@ static BOOL wq_show_item_counts(void)
 static NSString *const kWQShowFolderSizesPref = @"WQShowFolderSizes";
 static const NSTimeInterval kWQFolderSizeMaxAge = 600;
 static NSString *const kWQFolderSizesFooter = @"Show Folder Sizes: shows how much space each folder takes, measured in the background with the folders on screen first. Every file below each folder is read for this, so large folders and App Data take a while. Sizes are kept for ten minutes; pull down to measure again.";
-static NSString *const kWQShortcutsFooter = @"Allow Shortcuts to Read Files and to Change Files: GIAN XIT adds actions to the Shortcuts app. They run without opening GIAN XIT and without asking. Read Files lets shortcuts and automations list folders and backups and get files from any app's data. Change Files lets them copy, move, rename, save and delete files, clean an app's caches, and back up and restore apps; deleting and cleaning also need Allow Deleting. Turn them on only if you run shortcuts you trust: a shortcut that can read files can also send them anywhere.";
+static NSString *const kWQShortcutsFooter = @"Allow Shortcuts to Read Files and to Change Files: GIAN XITs adds actions to the Shortcuts app. They run without opening GIAN XITs and without asking. Read Files lets shortcuts and automations list folders and backups and get files from any app's data. Change Files lets them copy, move, rename, save and delete files, clean an app's caches, and back up and restore apps; deleting and cleaning also need Allow Deleting. Turn them on only if you run shortcuts you trust: a shortcut that can read files can also send them anywhere.";
 
 // The two switch rows (reading, changing), the same in both Settings designs.
 static void wq_configure_shortcuts_row(UITableViewCell *cell, UIListContentConfiguration *c, BOOL reading)
@@ -136,7 +136,7 @@ static void wq_configure_shortcuts_row(UITableViewCell *cell, UIListContentConfi
     cell.selectionStyle = UITableViewCellSelectionStyleNone;
 }
 
-static NSString *const kWQStoreIconsFooter = @"App Store Icons: other apps' icons can't be read with worse_query. When on, GIAN XIT asks Apple's App Store for them, which sends the ids of your apps to Apple, along with your region and preferred languages. For a sideloaded app, touch and hold it and use Choose Icon.";
+static NSString *const kWQStoreIconsFooter = @"App Store Icons: other apps' icons can't be read with worse_query. When on, GIAN XITs asks Apple's App Store for them, which sends the ids of your apps to Apple, along with your region and preferred languages. For a sideloaded app, touch and hold it and use Choose Icon.";
 static BOOL wq_show_folder_sizes(void)
 {
     return [NSUserDefaults.standardUserDefaults boolForKey:kWQShowFolderSizesPref];
@@ -258,7 +258,7 @@ static NSString *wq_file_hex_dump(NSData *data, BOOL truncated)
 - (instancetype)initWithNibName:(NSString *)nibNameOrNil bundle:(NSBundle *)nibBundleOrNil
 {
     if ((self = [super initWithNibName:nil bundle:nil])) {
-        self.title = WQLocalizedNullable(WQVerbatim(@"GIAN XIT"));
+        self.title = WQLocalizedNullable(WQVerbatim(@"GIAN XITs"));
     }
     return self;
 }
@@ -334,7 +334,7 @@ static UIColor *wq_syntax_color(WQSyntaxKind kind)
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.title = WQLocalizedNullable(@"GIAN XIT");
+    self.title = WQLocalizedNullable(@"GIAN XITs");
     self.view.backgroundColor = UIColor.systemBackgroundColor;
     _textView = [UITextView new];
     _textView.translatesAutoresizingMaskIntoConstraints = NO;
@@ -760,7 +760,7 @@ static void wq_media_copy(NSString *path, void (^done)(NSURL *_Nullable local, W
     });
 }
 
-// Plays audio and video. It streams the file through GIAN XIT (the media
+// Plays audio and video. It streams the file through GIAN XITs (the media
 // process can't read other apps' folders itself), so playback starts at once
 // and seeking reads only what's needed. Every range comes from one descriptor
 // opened here; if the file changes underneath, the stream fails and the file
@@ -873,7 +873,7 @@ static void wq_open_file(UINavigationController *nav, NSString *path, BOOL readO
             dispatch_async(dispatch_get_main_queue(), ^{
                 if (!origin || request != wq_open_generation || nav.topViewController != origin) return;
                 wq_alert(origin, link ? @"Symbolic link" : @"Cannot open this item",
-                         link ? @"GIAN XIT does not follow symbolic links for viewing, sharing or editing."
+                         link ? @"GIAN XITs does not follow symbolic links for viewing, sharing or editing."
                               : @"Only regular files can be viewed.");
             });
             return;
@@ -1077,7 +1077,7 @@ static NSString *wq_unreachable_areas_note(void)
 {
     if (wq_system_areas_offered()) return nil;
     if (!wq_worse_query_supported_os() || wq_system_areas_reachable())
-        return WQLocalized(@"With hotd0g, GIAN XIT reaches app, extension, daemon and App Group data and Media under /var/mobile. On iOS 18 and earlier, Library (/var/mobile/Library) is refused. System Data, System Groups and other folders under /var/containers can't be reached.");
+        return WQLocalized(@"With hotd0g, GIAN XITs reaches app, extension, daemon and App Group data and Media under /var/mobile. On iOS 18 and earlier, Library (/var/mobile/Library) is refused. System Data, System Groups and other folders under /var/containers can't be reached.");
     return WQLocalized(@"On iOS 26, System Data and System Groups can't be reached (worse_query covers them on iOS 27 only), and Internal Daemons need a scan of every file id: the first one can take most of an hour on a well-used device, later ones only check new files.");
 }
 
@@ -1227,7 +1227,7 @@ static NSString *wq_temp_work_dir(NSString *prefix)
                      changed:(void (^)(mode_t mode))changed;
 @end
 
-// Get Info: what GIAN XIT knows about one item. Sizes of folders, item
+// Get Info: what GIAN XITs knows about one item. Sizes of folders, item
 // counts and a file's SHA-256 are worked out in the background; leaving the
 // screen stops that work.
 @interface WQInfoViewController : UITableViewController
@@ -1539,7 +1539,7 @@ static mode_t wq_permission_bit(NSInteger section, NSInteger row)
     mode_t needed = S_IRUSR | S_IWUSR | (_folder ? S_IXUSR : 0);
     if ((_original & needed & ~_mode) != 0) {
         UIAlertController *alert = wq_alert_controller(@"Permissions",
-            @"Without read and write for the owner (and execute, for a folder), the app this belongs to and GIAN XIT may no longer be able to use it. Change anyway?",
+            @"Without read and write for the owner (and execute, for a folder), the app this belongs to and GIAN XITs may no longer be able to use it. Change anyway?",
             UIAlertControllerStyleAlert);
         [alert addAction:wq_alert_action(@"Cancel", UIAlertActionStyleCancel, nil)];
         __weak typeof(self) weakSelf = self;
@@ -2000,7 +2000,7 @@ static NSString *wq_inspectors_summary(void)
     return n ? [NSNumberFormatter localizedStringFromNumber:@(n) numberStyle:NSNumberFormatterDecimalStyle] : WQLocalized(@"None");
 }
 
-// A .zip opened with GIAN XIT (share sheet, Files app): installed as an
+// A .zip opened with GIAN XITs (share sheet, Files app): installed as an
 // inspector when it holds one, otherwise explained.
 static void wq_install_inspector_url(UIViewController *host, NSURL *url)
 {
@@ -2039,7 +2039,7 @@ static void wq_open_custom_inspector(UIViewController *host, NSString *path, UIV
         [nav pushViewController:[[WQInspectorViewController alloc] initWithPath:path inspector:inspector] animated:YES];
     };
     if (!all.count) {
-        NSString *message = WQLocalized(@"Custom inspectors are small JavaScript programs that show a file's contents your way. Put one folder per inspector (manifest.json and inspect.js) into GIAN XIT' Inspectors folder, also reachable in the Files app. The README on GitHub describes the format.");
+        NSString *message = WQLocalized(@"Custom inspectors are small JavaScript programs that show a file's contents your way. Put one folder per inspector (manifest.json and inspect.js) into GIAN XITs' Inspectors folder, also reachable in the Files app. The README on GitHub describes the format.");
         if (problems.count) message = [message stringByAppendingFormat:@"\n\n%@", [problems componentsJoinedByString:@"\n"]];
         UIAlertController *alert = wq_alert_controller(@"No Custom Inspectors", message, UIAlertControllerStyleAlert);
         [alert addAction:wq_alert_action(@"Open Inspectors Folder", UIAlertActionStyleDefault, ^(UIAlertAction *__unused a) {
@@ -3362,12 +3362,12 @@ static NSString *wq_sqlite_set_key(NSString *path)
             [self countChildrenOf:items generation:generation cancellation:cancellation];
             self->_error = (names || childPaths != nil) ? nil
                 : (error.length ? error
-                   : !wq_app_group() && wq_worse_query_supported_os() ? WQLocalized(@"GIAN XIT has no App Group, so it can't open other apps' folders. Re-sign it with a tool that keeps the App Group (see Signing in the README).")
+                   : !wq_app_group() && wq_worse_query_supported_os() ? WQLocalized(@"GIAN XITs has no App Group, so it can't open other apps' folders. Re-sign it with a tool that keeps the App Group (see Signing in the README).")
                    : wq_full_scan_was_declined() ? WQLocalized(@"Not listed yet: this needs a scan of all files. Pull down to start it.")
                    // Only where hotd0g is the route in use: one failed fallback
                    // attempt elsewhere must not blame it for a worse_query reason.
                    : !wq_worse_query_available() && wq_hotdog_identity_problem() ? wq_hotdog_identity_problem()
-                   : !wq_worse_query_available() && wq_hotdog_service_refused() ? WQLocalized(@"The Siri Shortcuts service, which hotd0g goes through, isn't answering. Restart the device, then open GIAN XIT again. On a jailbroken device, killing siriactionsd (for example with CocoaTop) does the same: it starts again on the next connection.")
+                   : !wq_worse_query_available() && wq_hotdog_service_refused() ? WQLocalized(@"The Siri Shortcuts service, which hotd0g goes through, isn't answering. Restart the device, then open GIAN XITs again. On a jailbroken device, killing siriactionsd (for example with CocoaTop) does the same: it starts again on the next connection.")
                    : WQLocalized(@"Cannot list this folder. Container enumeration failed; see Log."));
             self->_scanStatus = nil;
             self->_lastReloadFinished = NSDate.date.timeIntervalSinceReferenceDate;
@@ -3656,13 +3656,13 @@ static NSString *wq_sqlite_set_key(NSString *path)
     if (item.unreadable) {
         NSString *owner = item.uid == 0 ? @"root" : [NSString stringWithFormat:@"uid %u", item.uid];
         wq_alert(self, @"No access",
-                 WQVerbatim(WQLocalizedFormat(@"This item belongs to %@ (mode %o). GIAN XIT runs as mobile (uid %d) and can't open it; no app without root can.",
+                 WQVerbatim(WQLocalizedFormat(@"This item belongs to %@ (mode %o). GIAN XITs runs as mobile (uid %d) and can't open it; no app without root can.",
                                    owner, item.mode & 07777, (int)getuid())));
         return;
     }
     if (item.isLink) {
         wq_alert(self, @"Symbolic link",
-                 @"GIAN XIT does not follow symbolic links for viewing, sharing or editing. Use Copy Path to open the target explicitly.");
+                 @"GIAN XITs does not follow symbolic links for viewing, sharing or editing. Use Copy Path to open the target explicitly.");
         return;
     }
     if (item.isDir) {
@@ -4568,7 +4568,7 @@ static NSString *const kSystemGroupRoot = @"/private/var/containers/Shared/Syste
 - (NSString *)fullLog
 {
     NSDictionary *info = NSBundle.mainBundle.infoDictionary;
-    return WQLocalizedFormat(@"GIAN XIT %@ (%@)\n%@\n\n%@",
+    return WQLocalizedFormat(@"GIAN XITs %@ (%@)\n%@\n\n%@",
             info[@"CFBundleShortVersionString"] ?: @"?", wq_app_build_tag(), wq_device_line(), wq_log_text());
 }
 
@@ -5094,7 +5094,7 @@ static NSString *wq_deleted_place(NSString *original)
 
 #define kWQLanguagePref WQLanguageDefaultsKey
 
-// The language picked in GIAN XIT, or nil for the device's.
+// The language picked in GIAN XITs, or nil for the device's.
 static NSString *wq_chosen_language(void)
 {
     NSString *code = [NSUserDefaults.standardUserDefaults stringForKey:kWQLanguagePref];
@@ -5157,9 +5157,9 @@ static UIImage *wq_language_flag(NSString *code)
     return image;
 }
 
-// iOS only offers Settings → GIAN XIT → Language when the device has more
-// than one preferred language, so GIAN XIT has its own list, built from the
-// languages the app ships. The choice takes effect when GIAN XIT restarts:
+// iOS only offers Settings → GIAN XITs → Language when the device has more
+// than one preferred language, so GIAN XITs has its own list, built from the
+// languages the app ships. The choice takes effect when GIAN XITs restarts:
 // WQLocalized reads the picked language's table itself, and the AppleLanguages
 // default makes iOS use it too (system buttons, right-to-left layout). Inside
 // LiveContainer iOS doesn't apply that default, so the table is what counts
@@ -5203,7 +5203,7 @@ static UIImage *wq_language_flag(NSString *code)
 
 - (NSString *)tableView:(UITableView *)tableView titleForFooterInSection:(NSInteger)section
 {
-    return section == 1 ? WQLocalized(@"The new language is used the next time GIAN XIT starts.") : nil;
+    return section == 1 ? WQLocalized(@"The new language is used the next time GIAN XITs starts.") : nil;
 }
 
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath
@@ -5248,8 +5248,8 @@ static UIImage *wq_language_flag(NSString *code)
         [defaults removeObjectForKey:@"AppleLanguages"];
     }
     [tableView reloadData];
-    UIAlertController *restart = wq_alert_controller(@"Restart GIAN XIT",
-        @"The new language is used the next time GIAN XIT starts.", UIAlertControllerStyleAlert);
+    UIAlertController *restart = wq_alert_controller(@"Restart GIAN XITs",
+        @"The new language is used the next time GIAN XITs starts.", UIAlertControllerStyleAlert);
     [restart addAction:wq_alert_action(@"Later", UIAlertActionStyleCancel, nil)];
     [restart addAction:wq_alert_action(@"Quit Now", UIAlertActionStyleDefault, ^(UIAlertAction *__unused a) {
         [NSUserDefaults.standardUserDefaults synchronize];
@@ -6399,7 +6399,7 @@ static BOOL wq_start_screen_show_warnings(UIViewController *screen, NSArray<WQHe
     return YES;
 }
 
-// Reopens the folder that was in front when GIAN XIT was last used, but only
+// Reopens the folder that was in front when GIAN XITs was last used, but only
 // while the start screen is still idle (if the user already went somewhere,
 // they're not interrupted).
 static void wq_start_screen_reopen(UIViewController *screen, NSDictionary *last)
@@ -6884,7 +6884,7 @@ static void wq_present_go_to_path(UIViewController *host, void (^openFolder)(NSS
 - (instancetype)init
 {
     if ((self = [super initWithNibName:nil bundle:nil])) {
-        self.title = WQLocalizedNullable(@"GIAN XIT");
+        self.title = WQLocalizedNullable(@"GIAN XITs");
     }
     return self;
 }
@@ -7876,7 +7876,7 @@ static void wq_present_go_to_path(UIViewController *host, void (^openFolder)(NSS
 static void wq_confirm_reset_access_cache(UIViewController *host, void (^done)(void))
 {
     UIAlertController *alert = wq_alert_controller(@"Reset Access Cache?",
-        @"Another app that shares GIAN XIT' App Group (for example one signed with the same tool) can leave its cache folder in a state that blocks sandbox access. This puts it back; nothing is deleted.",
+        @"Another app that shares GIAN XITs' App Group (for example one signed with the same tool) can leave its cache folder in a state that blocks sandbox access. This puts it back; nothing is deleted.",
         UIAlertControllerStyleAlert);
     [alert addAction:wq_alert_action(@"Cancel", UIAlertActionStyleCancel, nil)];
     __weak UIViewController *weakHost = host;
@@ -7894,9 +7894,9 @@ static void wq_confirm_reset_access_cache(UIViewController *host, void (^done)(v
 }
 
 static NSString *const kWQTroubleshootingHotdogFooter =
-    @"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, GIAN XIT lists app folders through hotd0g instead of scanning all files.";
+    @"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, GIAN XITs lists app folders through hotd0g instead of scanning all files.";
 static NSString *const kWQTroubleshootingResetFooter =
-    @"Reset Access Cache: use it when folders stay empty or the startup check says sandbox access failed. It repairs GIAN XIT' own cache folder in its App Group; nothing is deleted.";
+    @"Reset Access Cache: use it when folders stay empty or the startup check says sandbox access failed. It repairs GIAN XITs' own cache folder in its App Group; nothing is deleted.";
 
 // Two keys: the Reset paragraph is already translated in every table.
 static NSString *wq_troubleshooting_footer(void)
@@ -7978,7 +7978,7 @@ static void wq_choose_access_route(UIViewController *host, UIView *source, void 
                     } else {
                         // worse_query still provides access; don't ask for a folder.
                         wq_alert(presenter, @"Using worse_query",
-                            @"hotd0g couldn't list the folders without a carrier, so GIAN XIT keeps using worse_query, which already works here. For the faster direct listing, set up a folder in hotd0g Local Setup.");
+                            @"hotd0g couldn't list the folders without a carrier, so GIAN XITs keeps using worse_query, which already works here. For the faster direct listing, set up a folder in hotd0g Local Setup.");
                     }
                 });
             });
@@ -8068,7 +8068,7 @@ static void wq_test_hotdog_carrier(UIViewController *host, void (^finish)(BOOL o
 
 static void wq_setup_hotdog_carrier(UIViewController *host, UIView *source, void (^done)(void))
 {
-    NSString *body = @"Choose any folder under On My iPhone. GIAN XIT saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working.";
+    NSString *body = @"Choose any folder under On My iPhone. GIAN XITs saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working.";
     UIAlertController *intro = wq_alert_controller(@"Set Up hotd0g Without iCloud", body, UIAlertControllerStyleAlert);
     [intro addAction:wq_alert_action(@"Cancel", UIAlertActionStyleCancel, nil)];
     __weak UIViewController *weakHost = host;
@@ -8596,7 +8596,7 @@ static UIImage *wq_ak47_tab_icon(void)
 - (instancetype)init
 {
     if ((self = [super initWithStyle:UITableViewStyleInsetGrouped])) {
-        self.title = WQLocalizedNullable(@"GIAN XIT");
+        self.title = WQLocalizedNullable(@"GIAN XITs");
         [self rebuildLocations];
     }
     return self;
@@ -8690,7 +8690,7 @@ static UIImage *wq_ak47_tab_icon(void)
     [self presentPendingHealthFailure];
 }
 
-// Reopens the folder that was in front when GIAN XIT was last used, but only
+// Reopens the folder that was in front when GIAN XITs was last used, but only
 // after the startup check passed and while the start screen is still idle
 // (if the user already went somewhere, they're not interrupted).
 - (void)reopenLastFolder
@@ -8757,7 +8757,7 @@ static UIImage *wq_ak47_tab_icon(void)
     UIView *footer = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 320, 128)];
     UILabel *by = [UILabel new];
     NSDictionary *info = NSBundle.mainBundle.infoDictionary;
-    by.text = WQLocalizedFormat(@"GIAN XIT %@ (%@) by kolbicz",
+    by.text = WQLocalizedFormat(@"GIAN XITs %@ (%@) by kolbicz",
                info[@"CFBundleShortVersionString"] ?: @"?", wq_app_build_tag());
     by.font = [UIFont preferredFontForTextStyle:UIFontTextStyleFootnote];
     by.textColor = UIColor.secondaryLabelColor;
@@ -9049,7 +9049,7 @@ static UIImage *wq_ak47_tab_icon(void)
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.title = WQLocalizedNullable(@"GIAN XIT");
+    self.title = WQLocalizedNullable(@"GIAN XITs");
     self.navigationController.navigationBar.prefersLargeTitles = YES;
     self.tableView.tableHeaderView = wq_device_header(self.view.bounds.size.width);
 }
@@ -9131,15 +9131,15 @@ static UIImage *wq_ak47_tab_icon(void)
 
 - (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section
 {
-    return !_running && section == 0 ? WQLocalized(@"GIAN XIT can't work properly here") : nil;
+    return !_running && section == 0 ? WQLocalized(@"GIAN XITs can't work properly here") : nil;
 }
 
 - (NSString *)tableView:(UITableView *)tableView titleForFooterInSection:(NSInteger)section
 {
     if (_running) return nil;
     if (section == 0)
-        return WQLocalized(@"GIAN XIT stopped here instead of showing empty or wrong lists. A new iOS version can block its sandbox access; please send the Log with your device and iOS version.");
-    return WQLocalized(@"Continue Anyway opens GIAN XIT as it is: lists may be empty or wrong, and nothing should be restored or deleted based on them.");
+        return WQLocalized(@"GIAN XITs stopped here instead of showing empty or wrong lists. A new iOS version can block its sandbox access; please send the Log with your device and iOS version.");
+    return WQLocalized(@"Continue Anyway opens GIAN XITs as it is: lists may be empty or wrong, and nothing should be restored or deleted based on them.");
 }
 
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath
@@ -9253,7 +9253,7 @@ static BOOL wq_ios_supported(void)
     UILabel *body = [UILabel new];
     // This screen is reachable only when a sideloader ignores MinimumOSVersion.
     // Keep the rare legacy fallback accurate without reusing the obsolete 26/27 text.
-    body.text = WQLocalized(@"GIAN XIT requires iOS 15 or later.");
+    body.text = WQLocalized(@"GIAN XITs requires iOS 15 or later.");
     body.font = [UIFont preferredFontForTextStyle:UIFontTextStyleBody];
     body.adjustsFontForContentSizeCategory = YES;
     body.textColor = UIColor.secondaryLabelColor;
@@ -9350,7 +9350,7 @@ static BOOL wq_crashed_last_run_take(void);
         // Once the first screen is up; a report nobody hears of helps nobody.
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
             UIViewController *top = wq_top_view_controller();
-            if (top) wq_alert(top, @"GIAN XIT Quit Unexpectedly",
+            if (top) wq_alert(top, @"GIAN XITs Quit Unexpectedly",
                               @"The last run ended in a crash. The crash report is in the Log. Sharing it in a GitHub issue helps to get the cause fixed.");
         });
     }
@@ -9365,7 +9365,7 @@ static BOOL wq_crashed_last_run_take(void);
     self.window.tintColor = accent ? wq_theme_accent() : nil;
 }
 
-// A .wqtheme or inspector .zip opened with GIAN XIT (share sheet, Files app).
+// A .wqtheme or inspector .zip opened with GIAN XITs (share sheet, Files app).
 - (void)scene:(UIScene *)scene openURLContexts:(NSSet<UIOpenURLContext *> *)contexts
 {
     for (UIOpenURLContext *context in contexts) {
@@ -9495,7 +9495,7 @@ static NSString *wq_count_text(int64_t n)
     text.textAlignment = NSTextAlignmentCenter;
     text.font = [UIFont preferredFontForTextStyle:UIFontTextStyleBody];
     text.textColor = UIColor.secondaryLabelColor;
-    text.text = WQLocalizedNullable(@"iOS doesn't let GIAN XIT list these folders directly, so it checks every file on this device once. This is only slow the first time: later scans only check new files.\n\nKeep GIAN XIT open. Switching to another app or locking the screen pauses the scan.");
+    text.text = WQLocalizedNullable(@"iOS doesn't let GIAN XITs list these folders directly, so it checks every file on this device once. This is only slow the first time: later scans only check new files.\n\nKeep GIAN XITs open. Switching to another app or locking the screen pauses the scan.");
     _bar = [[UIProgressView alloc] initWithProgressViewStyle:UIProgressViewStyleDefault];
     _status = [UILabel new];
     _status.font = [UIFont monospacedDigitSystemFontOfSize:[UIFont preferredFontForTextStyle:UIFontTextStyleBody].pointSize
@@ -9568,12 +9568,12 @@ static BOOL wq_confirm_full_scan(NSString *what, int64_t ids, double seconds)
     dispatch_async(dispatch_get_main_queue(), ^{
         UIViewController *top = wq_top_view_controller();
         if (!top) { dispatch_semaphore_signal(answered); return; }   // not in front: don't scan unasked
-        NSString *message = WQLocalizedFormat(@"To list %@, GIAN XIT has to check every file on this device once: %@ files, %@.\n\nThis is only needed the first time; later scans only check new files and take seconds.\n\nKeep GIAN XIT open while it scans.", what, wq_count_text(ids), wq_duration_text(seconds));
+        NSString *message = WQLocalizedFormat(@"To list %@, GIAN XITs has to check every file on this device once: %@ files, %@.\n\nThis is only needed the first time; later scans only check new files and take seconds.\n\nKeep GIAN XITs open while it scans.", what, wq_count_text(ids), wq_duration_text(seconds));
         UIAlertController *alert = wq_alert_controller(@"Scan all files?", message, UIAlertControllerStyleAlert);
         // The scan thread waits for exactly one answer. The alert can also go
         // away with no action (it was shown over a progress alert that got
         // dismissed, or never came up): that counts as Not Now, or the scan
-        // queue would wait until GIAN XIT is restarted.
+        // queue would wait until GIAN XITs is restarted.
         __block BOOL done = NO;   // main thread only
         void (^answer)(BOOL) = ^(BOOL yes) {
             if (done) return;
@@ -9720,7 +9720,7 @@ int main(int argc, char *argv[])
             });
             if (crashed.length) {
                 gWQCrashedLastRun = YES;
-                wq_log(@"GIAN XIT crashed the last time it ran. Its crash report:\n%@\n(end of the crash report)", crashed);
+                wq_log(@"GIAN XITs crashed the last time it ran. Its crash report:\n%@\n(end of the crash report)", crashed);
             }
         }
         // The picked language when iOS launched the app in another one
@@ -9733,7 +9733,7 @@ int main(int argc, char *argv[])
             if (want != [NSLocale characterDirectionForLanguage:launched])
                 UIView.appearance.semanticContentAttribute = want == NSLocaleLanguageDirectionRightToLeft
                     ? UISemanticContentAttributeForceRightToLeft : UISemanticContentAttributeForceLeftToRight;
-            wq_log(@"language: %@ picked in GIAN XIT; iOS launched the app in %@", used, launched);
+            wq_log(@"language: %@ picked in GIAN XITs; iOS launched the app in %@", used, launched);
         }
         return UIApplicationMain(argc, argv, nil, NSStringFromClass(WQAppDelegate.class));
     }

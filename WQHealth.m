@@ -1,6 +1,6 @@
 //
 //  WQHealth.m
-//  GIAN XIT
+//  GIAN XITs
 //
 
 #import "WQHealth.h"
@@ -51,7 +51,7 @@ WQHealthState wq_health_names_state(BOOL namesLoaded, BOOL knownName, NSUInteger
     return WQHealthOK;
 }
 
-// Up to `count` folders spread over the list, not GIAN XIT' own.
+// Up to `count` folders spread over the list, not GIAN XITs' own.
 static NSArray<NSString *> *wq_health_sample(NSArray<NSString *> *containers, NSString *home, NSUInteger count)
 {
     NSMutableArray *others = [NSMutableArray new];
@@ -104,9 +104,9 @@ NSArray<WQHealthCheck *> *wq_health_run(void (^stage)(NSString *))
     BOOL groupNeeded = worseQueryOS && !hotdogInstead;
     BOOL canAccess = group || !groupNeeded;
     [checks addObject:wq_check(@"App Group", group ? WQHealthOK : groupNeeded ? WQHealthFailed : WQHealthSkipped,
-        group ?: groupNeeded ? WQLocalized(@"Missing: the tool that signed GIAN XIT removed it. Re-install with AltStore, SideStore or Impactor.")
-               : hotdogInstead ? WQLocalized(@"Missing, so worse_query can't run: GIAN XIT uses hotd0g instead, which doesn't use the App Group.")
-                             : WQLocalized(@"Not needed: on this iOS version GIAN XIT uses hotd0g, which doesn't use the App Group.")) ];
+        group ?: groupNeeded ? WQLocalized(@"Missing: the tool that signed GIAN XITs removed it. Re-install with AltStore, SideStore or Impactor.")
+               : hotdogInstead ? WQLocalized(@"Missing, so worse_query can't run: GIAN XITs uses hotd0g instead, which doesn't use the App Group.")
+                             : WQLocalized(@"Not needed: on this iOS version GIAN XITs uses hotd0g, which doesn't use the App Group.")) ];
 
     // Where hotd0g is the route in use, say in the Log whether its service
     // answers: "not running", "stuck" and "refusing" need different advice,
@@ -135,7 +135,7 @@ NSArray<WQHealthCheck *> *wq_health_run(void (^stage)(NSString *))
         folders = wq_check(@"Other apps' folders", WQHealthFailed, wq_hotdog_identity_problem());
     else if (!containers && !wq_worse_query_available() && wq_hotdog_service_refused())
         folders = wq_check(@"Other apps' folders", WQHealthFailed,
-            WQLocalized(@"The Siri Shortcuts service, which hotd0g goes through, isn't answering: it isn't running or got stuck (for example after many folders were opened). Restart the device, then open GIAN XIT again. On a jailbroken device, killing siriactionsd (for example with CocoaTop) does the same: it starts again on the next connection."));
+            WQLocalized(@"The Siri Shortcuts service, which hotd0g goes through, isn't answering: it isn't running or got stuck (for example after many folders were opened). Restart the device, then open GIAN XITs again. On a jailbroken device, killing siriactionsd (for example with CocoaTop) does the same: it starts again on the next connection."));
     else if (!containers && !wq_worse_query_available())
         folders = wq_check(@"Other apps' folders", WQHealthFailed,
             WQLocalizedFormat(@"hotd0g is the only access route on this iOS version and couldn't list them: %@. Open Settings → Troubleshooting → hotd0g Local Setup, and see Log.", wq_hotdog_status()));
@@ -144,7 +144,7 @@ NSArray<WQHealthCheck *> *wq_health_run(void (^stage)(NSString *))
     else if (!containers)
         folders = wq_check(@"Other apps' folders", WQHealthFailed, WQLocalized(@"They can't be found on this device (see Log for the reason)."));
     else if (!sample.count)
-        folders = wq_check(@"Other apps' folders", WQHealthFailed, WQLocalizedFormat(@"Only GIAN XIT' own folder was found (%lu in total).", (unsigned long)containers.count));
+        folders = wq_check(@"Other apps' folders", WQHealthFailed, WQLocalizedFormat(@"Only GIAN XITs' own folder was found (%lu in total).", (unsigned long)containers.count));
     else
         folders = wq_check(@"Other apps' folders", WQHealthOK, WQLocalizedFormat(@"%lu found.", (unsigned long)containers.count));
     [checks addObject:folders];
@@ -170,7 +170,7 @@ NSArray<WQHealthCheck *> *wq_health_run(void (^stage)(NSString *))
         : access == WQHealthFailed && patched
             ? WQLocalizedFormat(@"None of %lu sampled app folders could be opened. Apple patched worse_query in iOS 27.3 beta 2, so this build (%@) uses hotd0g, which couldn't open them either. Restart the device and try again; if it stays like this, send the Log.", (unsigned long)sample.count, build)
         : access == WQHealthFailed && (os.majorVersion == 26 || os.majorVersion == 27)
-            ? WQLocalizedFormat(@"None of %lu sampled app folders could be opened, even after repairing the access cache. Another app that shares GIAN XIT' App Group (for example in LiveContainer) can get in the way: close it, then tap Reset Access Cache and Try Again. If it stays like this, send the Log.", (unsigned long)sample.count)
+            ? WQLocalizedFormat(@"None of %lu sampled app folders could be opened, even after repairing the access cache. Another app that shares GIAN XITs' App Group (for example in LiveContainer) can get in the way: close it, then tap Reset Access Cache and Try Again. If it stays like this, send the Log.", (unsigned long)sample.count)
         : access == WQHealthFailed ? WQLocalizedFormat(@"None of %lu sampled app folders could be opened: the sandbox escape doesn't work on iOS %@.", (unsigned long)sample.count, osText)
         : WQLocalizedFormat(@"%lu of %lu sampled app folders open.", (unsigned long)opened, (unsigned long)sample.count))];
 
@@ -210,8 +210,8 @@ NSArray<WQHealthCheck *> *wq_health_run(void (^stage)(NSString *))
     [checks addObject:wq_check(@"iOS version", tested ? WQHealthOK : WQHealthWarning,
         tested && hotdogWorks ? WQLocalizedFormat(@"iOS %@ through hotd0g (experimental).", osText)
         : tested ? osText
-        : patched ? WQLocalizedFormat(@"iOS %@ (%@): Apple patched worse_query in iOS 27.3 beta 2, so GIAN XIT uses hotd0g here.", osText, build)
-        : WQLocalizedFormat(@"iOS %@ hasn't been tested with this version of GIAN XIT.", osText))];
+        : patched ? WQLocalizedFormat(@"iOS %@ (%@): Apple patched worse_query in iOS 27.3 beta 2, so GIAN XITs uses hotd0g here.", osText, build)
+        : WQLocalizedFormat(@"iOS %@ hasn't been tested with this version of GIAN XITs.", osText))];
 
     NSMutableArray *summary = [NSMutableArray new];
     for (WQHealthCheck *c in checks) [summary addObject:[NSString stringWithFormat:@"%@=%@", c.key,

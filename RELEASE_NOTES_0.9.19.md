@@ -7,7 +7,7 @@ A small fix release, plus optional App Store icons.
 
 ## New
 
-- **Settings → App Store Icons** (off by default): other apps' icons can't be read with worse_query, so GIAN XIT can fetch them from Apple's public App Store lookup instead. This sends the bundle ids of your installed apps and your region to Apple. Sideloaded apps and apps that were removed from the App Store keep the placeholder. Icons are stored in GIAN XIT (about 7 KB each, not backed up); turning the setting off deletes them.
+- **Settings → App Store Icons** (off by default): other apps' icons can't be read with worse_query, so GIAN XITs can fetch them from Apple's public App Store lookup instead. This sends the bundle ids of your installed apps and your region to Apple. Sideloaded apps and apps that were removed from the App Store keep the placeholder. Icons are stored in GIAN XITs (about 7 KB each, not backed up); turning the setting off deletes them.
 
 ## Fixed
 

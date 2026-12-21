@@ -5,12 +5,12 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>GIAN XIT</string>
+	<string>GIAN XITs</string>
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>
 			<key>CFBundleTypeName</key>
-			<string>GIAN XIT Theme</string>
+			<string>GIAN XITs Theme</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>LSHandlerRank</key>
@@ -69,7 +69,7 @@
 		<string>es</string>
 	</array>
 	<key>CFBundleName</key>
-	<string>GIAN XIT</string>
+	<string>GIAN XITs</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -145,7 +145,7 @@
 				<string>public.data</string>
 			</array>
 			<key>UTTypeDescription</key>
-			<string>GIAN XIT Theme</string>
+			<string>GIAN XITs Theme</string>
 			<key>UTTypeIdentifier</key>
 			<string>cz.kolbi.wqfiles.theme</string>
 			<key>UTTypeTagSpecification</key>

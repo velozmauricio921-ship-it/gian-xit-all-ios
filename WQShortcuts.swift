@@ -1,6 +1,6 @@
 //
 //  WQShortcuts.swift
-//  GIAN XIT
+//  GIAN XITs
 //
 //  The Shortcuts actions. App Intents exist in Swift only, so this is the one
 //  Swift file of the app: it declares the actions and their parameters and
@@ -16,7 +16,7 @@
 import AppIntents
 import Foundation
 
-// App Intents exist from iOS 16; on iOS 15 GIAN XIT runs without the
+// App Intents exist from iOS 16; on iOS 15 GIAN XITs runs without the
 // Shortcuts actions (build.sh weak-links AppIntents for that).
 
 // What an action shows when it fails: the same text the app would show.
@@ -40,7 +40,7 @@ private func wqRun(_ work: @escaping () -> WQShortcutResult) async throws -> WQS
 @available(iOS 16.0, *)
 struct WQListFolderIntent: AppIntent {
     static let title: LocalizedStringResource = "List Folder"
-    static let description = IntentDescription("Gives the paths of everything in a folder, in any app's container. Needs Allow Shortcuts to Read Files in GIAN XIT' settings.",
+    static let description = IntentDescription("Gives the paths of everything in a folder, in any app's container. Needs Allow Shortcuts to Read Files in GIAN XITs' settings.",
                                                categoryName: "Files")
     static let openAppWhenRun = false
 
@@ -59,7 +59,7 @@ struct WQListFolderIntent: AppIntent {
 @available(iOS 16.0, *)
 struct WQGetFileIntent: AppIntent {
     static let title: LocalizedStringResource = "Get File"
-    static let description = IntentDescription("Gives a file from any app's container to the next action. Needs Allow Shortcuts to Read Files in GIAN XIT' settings.",
+    static let description = IntentDescription("Gives a file from any app's container to the next action. Needs Allow Shortcuts to Read Files in GIAN XITs' settings.",
                                                categoryName: "Files")
     static let openAppWhenRun = false
 
@@ -80,7 +80,7 @@ struct WQGetFileIntent: AppIntent {
 struct WQSaveFileIntent: AppIntent {
     static let title: LocalizedStringResource = "Save File"
     static let description = IntentDescription(
-        "Saves a file into a folder of any app's container. Without Replace, a file of the same name is kept and the new one gets a number. Needs Allow Shortcuts to Change Files in GIAN XIT' settings.",
+        "Saves a file into a folder of any app's container. Without Replace, a file of the same name is kept and the new one gets a number. Needs Allow Shortcuts to Change Files in GIAN XITs' settings.",
         categoryName: "Files")
     static let openAppWhenRun = false
 
@@ -93,7 +93,7 @@ struct WQSaveFileIntent: AppIntent {
     @Parameter(title: "Name", description: "Leave empty to keep the file's name.")
     var name: String?
 
-    @Parameter(title: "Replace Existing", description: "The file from before is kept in GIAN XIT' Backups.", default: false)
+    @Parameter(title: "Replace Existing", description: "The file from before is kept in GIAN XITs' Backups.", default: false)
     var replace: Bool
 
     static var parameterSummary: some ParameterSummary {
@@ -105,7 +105,7 @@ struct WQSaveFileIntent: AppIntent {
 
     func perform() async throws -> some IntentResult & ReturnsValue<String> {
         let wanted = (name?.isEmpty == false ? name! : file.filename)
-        // The shortcut's file as a file of GIAN XIT' own first (swept at launch).
+        // The shortcut's file as a file of GIAN XITs' own first (swept at launch).
         let staging = FileManager.default.temporaryDirectory.appendingPathComponent("wq-import-" + UUID().uuidString)
         try FileManager.default.createDirectory(at: staging, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: staging) }
@@ -121,7 +121,7 @@ struct WQSaveFileIntent: AppIntent {
 struct WQCopyIntent: AppIntent {
     static let title: LocalizedStringResource = "Copy File or Folder"
     static let description = IntentDescription(
-        "Copies a file or folder into another folder, also between apps. A name that is taken is kept and the copy gets a number. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in GIAN XIT' settings.",
+        "Copies a file or folder into another folder, also between apps. A name that is taken is kept and the copy gets a number. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in GIAN XITs' settings.",
         categoryName: "Files")
     static let openAppWhenRun = false
 
@@ -144,7 +144,7 @@ struct WQCopyIntent: AppIntent {
 struct WQMoveIntent: AppIntent {
     static let title: LocalizedStringResource = "Move File or Folder"
     static let description = IntentDescription(
-        "Moves a file or folder into another folder. Nothing is replaced: if the name is taken there, the move is refused. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in GIAN XIT' settings.",
+        "Moves a file or folder into another folder. Nothing is replaced: if the name is taken there, the move is refused. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in GIAN XITs' settings.",
         categoryName: "Files")
     static let openAppWhenRun = false
 
@@ -167,7 +167,7 @@ struct WQMoveIntent: AppIntent {
 struct WQRenameIntent: AppIntent {
     static let title: LocalizedStringResource = "Rename File or Folder"
     static let description = IntentDescription(
-        "Gives a file or folder a new name. Needs Allow Shortcuts to Change Files in GIAN XIT' settings.",
+        "Gives a file or folder a new name. Needs Allow Shortcuts to Change Files in GIAN XITs' settings.",
         categoryName: "Files")
     static let openAppWhenRun = false
 
@@ -190,7 +190,7 @@ struct WQRenameIntent: AppIntent {
 struct WQNewFolderIntent: AppIntent {
     static let title: LocalizedStringResource = "New Folder"
     static let description = IntentDescription(
-        "Makes a folder inside a folder. Needs Allow Shortcuts to Change Files in GIAN XIT' settings.",
+        "Makes a folder inside a folder. Needs Allow Shortcuts to Change Files in GIAN XITs' settings.",
         categoryName: "Files")
     static let openAppWhenRun = false
 
@@ -213,7 +213,7 @@ struct WQNewFolderIntent: AppIntent {
 struct WQDeleteIntent: AppIntent {
     static let title: LocalizedStringResource = "Delete File or Folder"
     static let description = IntentDescription(
-        "Deletes a file or a folder with everything in it. Files are kept in GIAN XIT' Recently Deleted first. Needs Allow Shortcuts to Change Files and Allow Deleting in GIAN XIT.",
+        "Deletes a file or a folder with everything in it. Files are kept in GIAN XITs' Recently Deleted first. Needs Allow Shortcuts to Change Files and Allow Deleting in GIAN XITs.",
         categoryName: "Files")
     static let openAppWhenRun = false
 
@@ -233,7 +233,7 @@ struct WQDeleteIntent: AppIntent {
 struct WQCleanCachesIntent: AppIntent {
     static let title: LocalizedStringResource = "Clean App Caches"
     static let description = IntentDescription(
-        "Clears Library/Caches and tmp of one app, like the Cache Cleaner, and gives the number of bytes freed. Needs Allow Shortcuts to Change Files and Allow Deleting in GIAN XIT.",
+        "Clears Library/Caches and tmp of one app, like the Cache Cleaner, and gives the number of bytes freed. Needs Allow Shortcuts to Change Files and Allow Deleting in GIAN XITs.",
         categoryName: "Apps")
     static let openAppWhenRun = false
 
@@ -253,7 +253,7 @@ struct WQCleanCachesIntent: AppIntent {
 struct WQCleanAllCachesIntent: AppIntent {
     static let title: LocalizedStringResource = "Clean All App Caches"
     static let description = IntentDescription(
-        "Clears Library/Caches and tmp of every app and app extension, like the Cache Cleaner, and gives the number of bytes freed. Apps that can't be cleaned are left out (see the Log in GIAN XIT). Needs Allow Shortcuts to Change Files and Allow Deleting in GIAN XIT.",
+        "Clears Library/Caches and tmp of every app and app extension, like the Cache Cleaner, and gives the number of bytes freed. Apps that can't be cleaned are left out (see the Log in GIAN XITs). Needs Allow Shortcuts to Change Files and Allow Deleting in GIAN XITs.",
         categoryName: "Apps")
     static let openAppWhenRun = false
 
@@ -269,7 +269,7 @@ struct WQCleanAllCachesIntent: AppIntent {
 struct WQBackUpAppIntent: AppIntent {
     static let title: LocalizedStringResource = "Back Up App Data"
     static let description = IntentDescription(
-        "Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Change Files in GIAN XIT' settings.",
+        "Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Change Files in GIAN XITs' settings.",
         categoryName: "Apps")
     static let openAppWhenRun = false
 
@@ -289,7 +289,7 @@ struct WQBackUpAppIntent: AppIntent {
 struct WQBackUpAppGroupIntent: AppIntent {
     static let title: LocalizedStringResource = "Back Up App Group"
     static let description = IntentDescription(
-        "Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Change Files in GIAN XIT' settings.",
+        "Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Change Files in GIAN XITs' settings.",
         categoryName: "Apps")
     static let openAppWhenRun = false
 
@@ -309,7 +309,7 @@ struct WQBackUpAppGroupIntent: AppIntent {
 struct WQListBackupsIntent: AppIntent {
     static let title: LocalizedStringResource = "List App Backups"
     static let description = IntentDescription(
-        "Gives the folders of the backups GIAN XIT holds for an app or an App Group, newest first. Nothing is changed. Needs Allow Shortcuts to Read Files in GIAN XIT' settings.",
+        "Gives the folders of the backups GIAN XITs holds for an app or an App Group, newest first. Nothing is changed. Needs Allow Shortcuts to Read Files in GIAN XITs' settings.",
         categoryName: "Apps")
     static let openAppWhenRun = false
 
@@ -330,7 +330,7 @@ struct WQListBackupsIntent: AppIntent {
 struct WQRestoreBackupIntent: AppIntent {
     static let title: LocalizedStringResource = "Restore App Backup"
     static let description = IntentDescription(
-        "Replaces the data of an app or App Group with one of its GIAN XIT backups, like Restore in Apps, and gives the data folder. It does not ask: the current data is backed up first and put back if anything fails. Close the app first. A backup that is unverified or was changed after it was made is refused. Needs Allow Shortcuts to Change Files in GIAN XIT' settings.",
+        "Replaces the data of an app or App Group with one of its GIAN XITs backups, like Restore in Apps, and gives the data folder. It does not ask: the current data is backed up first and put back if anything fails. Close the app first. A backup that is unverified or was changed after it was made is refused. Needs Allow Shortcuts to Change Files in GIAN XITs' settings.",
         categoryName: "Apps")
     static let openAppWhenRun = false
 

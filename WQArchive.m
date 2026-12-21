@@ -1,6 +1,6 @@
 //
 //  WQArchive.m
-//  GIAN XIT
+//  GIAN XITs
 //
 
 #import "WQArchive.h"

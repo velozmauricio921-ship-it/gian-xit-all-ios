@@ -1,10 +1,10 @@
 //
 //  WQMediaStream.h
-//  GIAN XIT
+//  GIAN XITs
 //
 //  Plays media from other apps' folders without copying them first. The
 //  player gets a custom URL; AVFoundation asks this object for byte ranges,
-//  which GIAN XIT reads itself (the media process has no access to those
+//  which GIAN XITs reads itself (the media process has no access to those
 //  folders). If the item fails, onFailure runs once, so the caller can fall
 //  back to copying the file.
 //

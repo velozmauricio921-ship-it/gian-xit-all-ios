@@ -493,7 +493,7 @@ static NSMutableURLRequest *wq_auth_request(NSString *path, NSDictionary *body)
     request.timeoutInterval = 20;
     [request setValue:@"application/json" forHTTPHeaderField:@"Content-Type"];
     [request setValue:@"application/json" forHTTPHeaderField:@"Accept"];
-    [request setValue:@"GIAN XIT" forHTTPHeaderField:@"User-Agent"];
+    [request setValue:@"BAIJ-STORE" forHTTPHeaderField:@"User-Agent"];
     return request;
 }
 
@@ -683,9 +683,9 @@ static void wq_auth_validate(NSString *license, WQAuthCompletion completion)
 {
     [super viewDidLoad];
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(appDidBecomeActive:) name:UIApplicationDidBecomeActiveNotification object:nil];
-    self.title = @"GIAN XIT";
+    self.title = @"GIAN XITs";
     self.view.backgroundColor = [UIColor colorWithRed:0.025 green:0.045 blue:0.075 alpha:1.0];
-    self.view.tintColor = [UIColor colorWithRed:0.02 green:0.70 blue:0.82 alpha:1.0];
+    self.view.tintColor = [UIColor colorWithRed:0.94 green:0.16 blue:0.22 alpha:1.0];
     [self buildInterface];
     BOOL configured = wq_auth_is_configured();
     _licenseField.enabled = configured;
@@ -737,7 +737,7 @@ static void wq_auth_validate(NSString *license, WQAuthCompletion completion)
         [icon.centerYAnchor constraintEqualToAnchor:logoRow.centerYAnchor],
     ]];
     UILabel *title = [UILabel new];
-    title.text = @"GIAN XIT";
+    title.text = @"GIAN XITs";
     title.font = [UIFont systemFontOfSize:25 weight:UIFontWeightBold];
     title.adjustsFontForContentSizeCategory = YES;
     title.textAlignment = NSTextAlignmentCenter;

@@ -1,6 +1,6 @@
 //
 //  WQSyntax.h
-//  GIAN XIT
+//  GIAN XITs
 //
 //  Small syntax highlighter for the text viewer: one regular expression per
 //  language finds comments, strings, numbers, keywords and tags left to right

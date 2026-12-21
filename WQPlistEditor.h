@@ -1,6 +1,6 @@
 //
 //  WQPlistEditor.h
-//  GIAN XIT
+//  GIAN XITs
 //
 //  Property list editor: browse dictionaries and arrays, edit values by type,
 //  add, delete, rename and reorder. Saves in the file's original format through

@@ -1,6 +1,6 @@
 //
 //  WQSQLiteSave.m
-//  GIAN XIT
+//  GIAN XITs
 //
 
 #import "WQSQLiteSave.h"

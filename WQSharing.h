@@ -1,6 +1,6 @@
 //
 //  WQSharing.h
-//  GIAN XIT temporary exports and share sheets
+//  GIAN XITs temporary exports and share sheets
 //
 
 #import <UIKit/UIKit.h>
