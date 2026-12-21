@@ -38,12 +38,38 @@ static UIImage *wq_patch_animated_gif(NSURL *url)
     return frames.count > 1 ? [UIImage animatedImageWithImages:frames duration:duration] : nil;
 }
 
+static UIImage *wq_patch_card_background(NSString *cachePath)
+{
+    NSURL *url = cachePath.length && [NSFileManager.defaultManager fileExistsAtPath:cachePath]
+        ? [NSURL fileURLWithPath:cachePath]
+        : [NSBundle.mainBundle URLForResource:@"PatchCardBackground" withExtension:@"gif"];
+    if (!url) return nil;
+    UIImage *background = UIAccessibilityIsReduceMotionEnabled() ? nil : wq_patch_animated_gif(url);
+    return background ?: [UIImage imageWithData:[NSData dataWithContentsOfURL:url]];
+}
+
 static NSString *wq_patch_root(void)
 {
     NSString *library = NSSearchPathForDirectoriesInDomains(NSLibraryDirectory, NSUserDomainMask, YES).firstObject;
     NSString *root = [library stringByAppendingPathComponent:@"Application Support/Patches"];
     [NSFileManager.defaultManager createDirectoryAtPath:root withIntermediateDirectories:YES attributes:nil error:nil];
     return root;
+}
+
+static NSString *wq_patch_profile_gif_cache_path(NSString *directoryName)
+{
+    id configuredID = NSBundle.mainBundle.infoDictionary[@"WQAuthProfileID"];
+    NSString *profileID = [configuredID isKindOfClass:NSString.class] ? configuredID : nil;
+    if (!profileID.length) return nil;
+    NSData *profileData = [profileID dataUsingEncoding:NSUTF8StringEncoding];
+    uint8_t digest[CC_SHA256_DIGEST_LENGTH];
+    CC_SHA256(profileData.bytes, (CC_LONG)profileData.length, digest);
+    NSMutableString *key = [NSMutableString stringWithCapacity:CC_SHA256_DIGEST_LENGTH * 2];
+    for (NSUInteger index = 0; index < CC_SHA256_DIGEST_LENGTH; index++) [key appendFormat:@"%02x", digest[index]];
+    NSString *cacheRoot = [[NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, YES).firstObject
+                            stringByAppendingPathComponent:directoryName] copy];
+    [NSFileManager.defaultManager createDirectoryAtPath:cacheRoot withIntermediateDirectories:YES attributes:nil error:nil];
+    return [cacheRoot stringByAppendingPathComponent:[key stringByAppendingPathExtension:@"gif"]];
 }
 
 static BOOL wq_patch_image_extension_valid(id extension)
@@ -67,6 +93,16 @@ static NSString *wq_patch_server_image_cache_path(NSString *packageID, NSString 
                             stringByAppendingPathComponent:@"PatchImages"] stringByAppendingPathComponent:profileKey];
     [NSFileManager.defaultManager createDirectoryAtPath:cacheRoot withIntermediateDirectories:YES attributes:nil error:nil];
     return [cacheRoot stringByAppendingPathComponent:[packageID stringByAppendingString:extension]];
+}
+
+static NSString *wq_patch_banner_cache_path(void)
+{
+    return wq_patch_profile_gif_cache_path(@"PatchBanners");
+}
+
+static NSString *wq_patch_card_background_cache_path(void)
+{
+    return wq_patch_profile_gif_cache_path(@"PatchCardBackgrounds");
 }
 
 void wq_prepare_patch_storage(void) { (void)wq_patch_root(); }
@@ -351,8 +387,6 @@ static NSSet<NSString *> *wq_patch_reconcile_server_packages(NSArray<NSDictionar
         NSDictionary *candidate = candidates.firstObject;
         NSMutableDictionary *metadata = [candidate[@"metadata"] mutableCopy];
         metadata[@"serverPackageID"] = packageID;
-        if (wq_patch_image_extension_valid(item[@"imageExtension"]))
-            metadata[@"serverImageExtension"] = item[@"imageExtension"];
         NSData *updated = [NSJSONSerialization dataWithJSONObject:metadata options:NSJSONWritingPrettyPrinted | NSJSONWritingWithoutEscapingSlashes error:nil];
         if (updated) [updated writeToFile:[[candidate[@"path"] stringByAppendingPathComponent:@"patch.json"] stringByStandardizingPath] atomically:YES];
     }
@@ -369,15 +403,10 @@ static NSSet<NSString *> *wq_patch_reconcile_server_packages(NSArray<NSDictionar
             NSString *metadataPath = [folder stringByAppendingPathComponent:@"patch.json"];
             NSData *metadataData = [NSData dataWithContentsOfFile:metadataPath];
             id metadataObject = metadataData ? [NSJSONSerialization JSONObjectWithData:metadataData options:NSJSONReadingMutableContainers error:nil] : nil;
-            if (![metadataObject isKindOfClass:NSDictionary.class] || ![metadataObject[@"serverPackageID"] isEqualToString:packageID]) continue;
-            NSString *imageExtension = [item[@"imageExtension"] isKindOfClass:NSString.class] ? item[@"imageExtension"] : nil;
-            BOOL categoryChanged = ![metadataObject[@"subcategory"] isEqualToString:subcategory];
-            BOOL imageExtensionChanged = wq_patch_image_extension_valid(imageExtension) &&
-                ![metadataObject[@"serverImageExtension"] isEqualToString:imageExtension];
-            if (!categoryChanged && !imageExtensionChanged) continue;
+            if (![metadataObject isKindOfClass:NSDictionary.class] || ![metadataObject[@"serverPackageID"] isEqualToString:packageID] ||
+                [metadataObject[@"subcategory"] isEqualToString:subcategory]) continue;
             NSMutableDictionary *metadata = [metadataObject mutableCopy];
-            if (categoryChanged) metadata[@"subcategory"] = subcategory;
-            if (wq_patch_image_extension_valid(imageExtension)) metadata[@"serverImageExtension"] = imageExtension;
+            metadata[@"subcategory"] = subcategory;
             NSData *updated = [NSJSONSerialization dataWithJSONObject:metadata options:NSJSONWritingPrettyPrinted | NSJSONWritingWithoutEscapingSlashes error:nil];
             if (updated) [updated writeToFile:metadataPath atomically:YES];
         }
@@ -761,7 +790,7 @@ void wq_install_preloaded_patches(void)
         if (scoped) [picked stopAccessingSecurityScopedResource];
         if (!copied) { dispatch_async(dispatch_get_main_queue(), ^{ wq_alert(weakSelf, WQVerbatim(@"Create Patch"), WQVerbatim(error.localizedDescription ?: @"Could not copy the file.")); }); return; }
         NSDictionary *metadata = @{ @"name": name, @"bundleID": bundle, @"subcategory": _subcategory ?: @"Aim",
-                @"files": @[@{ @"source": sourceName, @"target": target }] };
+                        @"files": @[@{ @"source": sourceName, @"target": target }] };
         NSData *json = [NSJSONSerialization dataWithJSONObject:metadata options:NSJSONWritingPrettyPrinted error:nil];
         BOOL saved = [json writeToFile:[folder stringByAppendingPathComponent:@"patch.json"] atomically:YES];
         dispatch_async(dispatch_get_main_queue(), ^{
@@ -813,14 +842,10 @@ typedef NS_ENUM(NSInteger, WQPatchPickerMode) { WQPatchPickerDM, WQPatchPicker31
     [super viewDidLoad];
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(patchCatalogDidChange:) name:kWQPatchCatalogChangedNotification object:nil];
     self.title = nil;
-    _serverImageDownloadsInFlight = [NSMutableSet new];
-    NSURL *backgroundURL = [NSBundle.mainBundle URLForResource:@"PatchesBanner" withExtension:@"gif"];
-    _cardBackgroundImage = backgroundURL
-        ? (UIAccessibilityIsReduceMotionEnabled() ? [UIImage imageWithContentsOfFile:backgroundURL.path] : wq_patch_animated_gif(backgroundURL))
-        : nil;
-    if (!_cardBackgroundImage && backgroundURL) _cardBackgroundImage = [UIImage imageWithContentsOfFile:backgroundURL.path];
+    _cardBackgroundImage = wq_patch_card_background(wq_patch_card_background_cache_path());
+        _serverImageDownloadsInFlight = [NSMutableSet new];
     self.navigationItem.largeTitleDisplayMode = UINavigationItemLargeTitleDisplayModeNever;
-    self.tableView.backgroundColor = [UIColor colorWithRed:0.016 green:0.008 blue:0.015 alpha:1.0];
+    self.tableView.backgroundColor = [UIColor colorWithRed:0.018 green:0.035 blue:0.055 alpha:1.0];
     self.tableView.separatorStyle = UITableViewCellSeparatorStyleNone;
     self.tableView.rowHeight = 176;
     self.tableView.estimatedRowHeight = 176;
@@ -852,15 +877,84 @@ typedef NS_ENUM(NSInteger, WQPatchPickerMode) { WQPatchPickerDM, WQPatchPicker31
     [self reload];
 }
 
+- (void)refreshCatalog
+{
+    [self reload];
+    [self syncServerPackages];
+    [self syncServerBanner];
+    [self syncServerCardBackground];
+}
+
 - (void)dealloc
 {
     [NSNotificationCenter.defaultCenter removeObserver:self name:kWQPatchCatalogChangedNotification object:nil];
 }
 
-- (void)refreshCatalog
+- (void)syncServerBanner
 {
-    [self reload];
-    [self syncServerPackages];
+    NSString *token = wq_auth_access_token();
+    NSURL *url = wq_auth_api_endpoint(@"api/v1/packages/banner");
+    NSString *cachePath = wq_patch_banner_cache_path();
+    if (!token.length || !url || !cachePath.length) return;
+
+    NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:url];
+    request.HTTPMethod = @"GET";
+    request.cachePolicy = NSURLRequestReloadIgnoringLocalCacheData;
+    [request setValue:[@"Bearer " stringByAppendingString:token] forHTTPHeaderField:@"Authorization"];
+    [request setValue:wq_auth_device_id() forHTTPHeaderField:@"X-Device-ID"];
+
+    __weak typeof(self) weakSelf = self;
+    [[[NSURLSession sharedSession] dataTaskWithRequest:request completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+        NSHTTPURLResponse *http = [response isKindOfClass:NSHTTPURLResponse.class] ? (NSHTTPURLResponse *)response : nil;
+        if (error || http.statusCode != 200 || data.length < 6 || data.length > 20 * 1024 * 1024) return;
+        const uint8_t *bytes = data.bytes;
+        if (memcmp(bytes, "GIF87a", 6) != 0 && memcmp(bytes, "GIF89a", 6) != 0) return;
+
+        dispatch_async(wq_io(), ^{
+            if (![data writeToFile:cachePath atomically:YES]) return;
+            UIImage *image = UIAccessibilityIsReduceMotionEnabled()
+                ? [UIImage imageWithContentsOfFile:cachePath]
+                : wq_patch_animated_gif([NSURL fileURLWithPath:cachePath]);
+            if (!image) image = [UIImage imageWithContentsOfFile:cachePath];
+            dispatch_async(dispatch_get_main_queue(), ^{
+                WQPatchViewController *strongSelf = weakSelf;
+                if (strongSelf && image) strongSelf->_bannerView.image = image;
+            });
+        });
+    }] resume];
+}
+
+- (void)syncServerCardBackground
+{
+    NSString *token = wq_auth_access_token();
+    NSURL *url = wq_auth_api_endpoint(@"api/v1/packages/card-background");
+    NSString *cachePath = wq_patch_card_background_cache_path();
+    if (!token.length || !url || !cachePath.length) return;
+
+    NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:url];
+    request.HTTPMethod = @"GET";
+    request.cachePolicy = NSURLRequestReloadIgnoringLocalCacheData;
+    [request setValue:[@"Bearer " stringByAppendingString:token] forHTTPHeaderField:@"Authorization"];
+    [request setValue:wq_auth_device_id() forHTTPHeaderField:@"X-Device-ID"];
+
+    __weak typeof(self) weakSelf = self;
+    [[[NSURLSession sharedSession] dataTaskWithRequest:request completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+        NSHTTPURLResponse *http = [response isKindOfClass:NSHTTPURLResponse.class] ? (NSHTTPURLResponse *)response : nil;
+        if (error || http.statusCode != 200 || data.length < 6 || data.length > 20 * 1024 * 1024) return;
+        const uint8_t *bytes = data.bytes;
+        if (memcmp(bytes, "GIF87a", 6) != 0 && memcmp(bytes, "GIF89a", 6) != 0) return;
+
+        dispatch_async(wq_io(), ^{
+            if (![data writeToFile:cachePath atomically:YES]) return;
+            UIImage *image = wq_patch_card_background(cachePath);
+            dispatch_async(dispatch_get_main_queue(), ^{
+                WQPatchViewController *strongSelf = weakSelf;
+                if (!strongSelf || !image) return;
+                strongSelf->_cardBackgroundImage = image;
+                [strongSelf.tableView reloadData];
+            });
+        });
+    }] resume];
 }
 
 - (void)syncServerPackageImage:(NSDictionary *)package
@@ -887,7 +981,8 @@ typedef NS_ENUM(NSInteger, WQPatchPickerMode) { WQPatchPickerDM, WQPatchPicker31
         if (!image) {
             dispatch_async(dispatch_get_main_queue(), ^{
                 WQPatchViewController *strongSelf = weakSelf;
-                if (strongSelf) [strongSelf->_serverImageDownloadsInFlight removeObject:packageID];
+                if (!strongSelf) return;
+                [strongSelf->_serverImageDownloadsInFlight removeObject:packageID];
             });
             return;
         }
@@ -913,15 +1008,17 @@ typedef NS_ENUM(NSInteger, WQPatchPickerMode) { WQPatchPickerDM, WQPatchPicker31
     content.spacing = 14;
     [header addSubview:content];
 
-    UIImageView *gifBanner = [[UIImageView alloc] initWithImage:
-        ([UIImage imageNamed:@"PatchesBanner"] ?: [UIImage imageNamed:@"AppIcon1024"] )];
+    UIImageView *gifBanner = [[UIImageView alloc] initWithImage:[UIImage imageNamed:@"AppIcon1024"]];
     _bannerView = gifBanner;
     gifBanner.translatesAutoresizingMaskIntoConstraints = NO;
     gifBanner.contentMode = UIViewContentModeScaleAspectFill;
-    gifBanner.backgroundColor = [UIColor colorWithRed:0.075 green:0.012 blue:0.025 alpha:1.0];
+    gifBanner.backgroundColor = [UIColor colorWithRed:0.05 green:0.15 blue:0.19 alpha:1.0];
     UIView *bannerFrame = [UIView new];
     bannerFrame.translatesAutoresizingMaskIntoConstraints = NO;
     bannerFrame.clipsToBounds = YES;
+    bannerFrame.layer.cornerRadius = 22;
+    bannerFrame.layer.borderWidth = 1.2;
+    bannerFrame.layer.borderColor = [UIColor colorWithRed:0.10 green:0.79 blue:0.92 alpha:0.82].CGColor;
     [bannerFrame addSubview:gifBanner];
     [NSLayoutConstraint activateConstraints:@[
         [bannerFrame.heightAnchor constraintEqualToConstant:220],
@@ -930,9 +1027,6 @@ typedef NS_ENUM(NSInteger, WQPatchPickerMode) { WQPatchPickerDM, WQPatchPicker31
         [gifBanner.topAnchor constraintEqualToAnchor:bannerFrame.topAnchor],
         [gifBanner.bottomAnchor constraintEqualToAnchor:bannerFrame.bottomAnchor],
     ]];
-    bannerFrame.layer.cornerRadius = 22;
-    bannerFrame.layer.borderWidth = 1.2;
-    bannerFrame.layer.borderColor = [UIColor colorWithRed:0.94 green:0.16 blue:0.22 alpha:0.82].CGColor;
     UILabel *categoryTitle = [UILabel new];
     categoryTitle.translatesAutoresizingMaskIntoConstraints = NO;
     categoryTitle.text = _subcategory.uppercaseString;
@@ -952,7 +1046,7 @@ typedef NS_ENUM(NSInteger, WQPatchPickerMode) { WQPatchPickerDM, WQPatchPicker31
     UILabel *heroBrand = [UILabel new];
     heroBrand.translatesAutoresizingMaskIntoConstraints = NO;
     heroBrand.text = WQLocalized(@"GIAN XIT");
-    heroBrand.textColor = [UIColor colorWithRed:0.94 green:0.16 blue:0.22 alpha:1.0];
+    heroBrand.textColor = [UIColor colorWithRed:0.10 green:0.79 blue:0.92 alpha:1.0];
     heroBrand.font = [UIFont systemFontOfSize:11 weight:UIFontWeightHeavy];
     [bannerFrame addSubview:heroBrand];
     [NSLayoutConstraint activateConstraints:@[
@@ -960,7 +1054,10 @@ typedef NS_ENUM(NSInteger, WQPatchPickerMode) { WQPatchPickerDM, WQPatchPicker31
         [heroBrand.bottomAnchor constraintEqualToAnchor:bannerFrame.bottomAnchor constant:-15],
     ]];
     if (!UIAccessibilityIsReduceMotionEnabled()) {
-        NSURL *gifURL = [NSBundle.mainBundle URLForResource:@"PatchesBanner" withExtension:@"gif"];
+        NSString *cachePath = wq_patch_banner_cache_path();
+        NSURL *gifURL = cachePath.length && [NSFileManager.defaultManager fileExistsAtPath:cachePath]
+            ? [NSURL fileURLWithPath:cachePath]
+            : [NSBundle.mainBundle URLForResource:@"PatchesBanner" withExtension:@"gif"];
         if (gifURL) {
             __weak UIImageView *weakBanner = gifBanner;
             dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
@@ -974,13 +1071,13 @@ typedef NS_ENUM(NSInteger, WQPatchPickerMode) { WQPatchPickerDM, WQPatchPicker31
 
     UILabel *brand = [UILabel new];
     brand.text = WQLocalized(@"GIAN XIT");
-    brand.textColor = [UIColor colorWithRed:0.94 green:0.16 blue:0.22 alpha:1.0];
+    brand.textColor = [UIColor colorWithRed:0.10 green:0.79 blue:0.92 alpha:1.0];
     brand.font = [UIFont systemFontOfSize:20 weight:UIFontWeightHeavy];
     brand.adjustsFontForContentSizeCategory = YES;
     brand.numberOfLines = 1;
     UILabel *subtitle = [UILabel new];
     subtitle.text = [WQLocalized(_subcategory) uppercaseString];
-    subtitle.textColor = [UIColor colorWithRed:0.98 green:0.30 blue:0.34 alpha:1.0];
+    subtitle.textColor = [UIColor colorWithRed:0.12 green:0.78 blue:0.88 alpha:1.0];
     subtitle.font = [UIFont systemFontOfSize:9 weight:UIFontWeightBold];
     subtitle.adjustsFontForContentSizeCategory = YES;
     subtitle.numberOfLines = 1;
@@ -988,7 +1085,7 @@ typedef NS_ENUM(NSInteger, WQPatchPickerMode) { WQPatchPickerDM, WQPatchPicker31
     addConfiguration.image = [UIImage systemImageNamed:@"plus"];
     addConfiguration.buttonSize = UIButtonConfigurationSizeMedium;
     addConfiguration.contentInsets = NSDirectionalEdgeInsetsZero;
-    addConfiguration.baseForegroundColor = [UIColor colorWithRed:0.94 green:0.16 blue:0.22 alpha:1.0];
+    addConfiguration.baseForegroundColor = [UIColor colorWithRed:0.10 green:0.79 blue:0.92 alpha:1.0];
     UIButton *addButton = [UIButton buttonWithConfiguration:addConfiguration primaryAction:nil];
     addButton.menu = _addMenu;
     addButton.showsMenuAsPrimaryAction = YES;
@@ -998,11 +1095,11 @@ typedef NS_ENUM(NSInteger, WQPatchPickerMode) { WQPatchPickerDM, WQPatchPicker31
     ]];
     UIButton *refreshButton = [UIButton buttonWithType:UIButtonTypeSystem];
     [refreshButton setImage:[UIImage systemImageNamed:@"arrow.clockwise"] forState:UIControlStateNormal];
-    refreshButton.tintColor = [UIColor colorWithRed:0.94 green:0.16 blue:0.22 alpha:1.0];
+    refreshButton.tintColor = [UIColor colorWithRed:0.10 green:0.79 blue:0.92 alpha:1.0];
     refreshButton.layer.cornerRadius = 20;
     refreshButton.layer.borderWidth = 1;
-    refreshButton.layer.borderColor = [UIColor colorWithRed:0.94 green:0.16 blue:0.22 alpha:0.55].CGColor;
-    refreshButton.accessibilityLabel = WQLocalizedNullable(@"Refresh patches");
+    refreshButton.layer.borderColor = [UIColor colorWithRed:0.10 green:0.79 blue:0.92 alpha:0.55].CGColor;
+    refreshButton.accessibilityLabel = @"Refresh patches";
     [refreshButton addTarget:self action:@selector(refreshCatalog) forControlEvents:UIControlEventTouchUpInside];
     [NSLayoutConstraint activateConstraints:@[
         [refreshButton.widthAnchor constraintEqualToConstant:40], [refreshButton.heightAnchor constraintEqualToConstant:40],
@@ -1011,7 +1108,7 @@ typedef NS_ENUM(NSInteger, WQPatchPickerMode) { WQPatchPickerDM, WQPatchPicker31
     UIStackView *brandTitleRow = [[UIStackView alloc] initWithArrangedSubviews:@[brand, titleSpacer, refreshButton, addButton]];
     brandTitleRow.axis = UILayoutConstraintAxisHorizontal;
     brandTitleRow.alignment = UIStackViewAlignmentCenter;
-    brandTitleRow.spacing = 8;
+    brandTitleRow.spacing = 5;
     UIStackView *brandText = [[UIStackView alloc] initWithArrangedSubviews:@[brandTitleRow, subtitle]];
     brandText.axis = UILayoutConstraintAxisVertical;
     brandText.alignment = UIStackViewAlignmentFill;
@@ -1022,7 +1119,7 @@ typedef NS_ENUM(NSInteger, WQPatchPickerMode) { WQPatchPickerDM, WQPatchPicker31
     brandIcon.contentMode = UIViewContentModeScaleAspectFill;
     brandIcon.layer.cornerRadius = 25;
     brandIcon.layer.borderWidth = 2;
-    brandIcon.layer.borderColor = [UIColor colorWithRed:0.89 green:0.16 blue:0.22 alpha:0.90].CGColor;
+    brandIcon.layer.borderColor = [UIColor colorWithRed:0.08 green:0.78 blue:0.88 alpha:0.90].CGColor;
     brandIcon.clipsToBounds = YES;
     [NSLayoutConstraint activateConstraints:@[
         [brandIcon.widthAnchor constraintEqualToConstant:50], [brandIcon.heightAnchor constraintEqualToConstant:50],
@@ -1044,6 +1141,23 @@ typedef NS_ENUM(NSInteger, WQPatchPickerMode) { WQPatchPickerDM, WQPatchPicker31
     [content addArrangedSubview:brandRow];
     [content addArrangedSubview:bannerFrame];
 
+    UIView *statusCard = [UIView new];
+    statusCard.translatesAutoresizingMaskIntoConstraints = NO;
+    statusCard.backgroundColor = [UIColor colorWithRed:0.025 green:0.065 blue:0.085 alpha:1.0];
+    statusCard.layer.cornerRadius = 19;
+    statusCard.layer.cornerCurve = kCACornerCurveContinuous;
+    statusCard.layer.borderWidth = 1;
+    statusCard.layer.borderColor = [UIColor colorWithRed:0.10 green:0.57 blue:0.65 alpha:0.55].CGColor;
+
+    UILabel *statusTitle = [UILabel new];
+    statusTitle.text = WQLocalized(@"Device Status").uppercaseString;
+    statusTitle.textColor = [UIColor colorWithRed:0.10 green:0.78 blue:0.89 alpha:1.0];
+    statusTitle.font = [UIFont systemFontOfSize:10 weight:UIFontWeightBold];
+    statusTitle.adjustsFontForContentSizeCategory = YES;
+
+    NSString *deviceLine = wq_device_line();
+    NSRange osMarker = [deviceLine rangeOfString:@" · iOS "];
+    NSString *deviceName = osMarker.location == NSNotFound ? deviceLine : [deviceLine substringToIndex:osMarker.location];
     NSString *keyTimeRemaining = WQLocalized(@"Unknown");
     NSDate *keyExpiryDate = wq_auth_license_expiry_date();
     if (keyExpiryDate) {
@@ -1055,7 +1169,53 @@ typedef NS_ENUM(NSInteger, WQPatchPickerMode) { WQPatchPickerDM, WQPatchPicker31
         NSString *formatted = [timeFormatter stringFromTimeInterval:keyExpiryDate.timeIntervalSinceNow];
         if (formatted.length) keyTimeRemaining = formatted;
     }
-
+    NSArray<NSArray<NSString *> *> *rows = @[
+        @[@"apple.logo", @"iOS", UIDevice.currentDevice.systemVersion, @"0.15,0.78,0.89"],
+        @[@"iphone", @"Device", deviceName, @"0.10,0.72,0.85"],
+        @[@"checkmark.seal.fill", @"Supported", WQLocalized(@"Supported").uppercaseString, @"0.16,0.82,0.47"],
+        @[@"hourglass", @"Key", keyTimeRemaining, @"0.10,0.78,0.89"],
+    ];
+    UIStackView *statusRows = [[UIStackView alloc] initWithFrame:CGRectZero];
+    statusRows.axis = UILayoutConstraintAxisVertical;
+    statusRows.spacing = 8;
+    for (NSArray<NSString *> *row in rows) {
+        NSArray<NSString *> *components = [row[3] componentsSeparatedByString:@","];
+        UIColor *tint = [UIColor colorWithRed:components[0].doubleValue green:components[1].doubleValue blue:components[2].doubleValue alpha:1.0];
+        UIImageView *symbol = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:row[0]]];
+        symbol.translatesAutoresizingMaskIntoConstraints = NO;
+        symbol.contentMode = UIViewContentModeScaleAspectFit;
+        symbol.tintColor = tint;
+        [NSLayoutConstraint activateConstraints:@[[symbol.widthAnchor constraintEqualToConstant:17], [symbol.heightAnchor constraintEqualToConstant:17]]];
+        UILabel *key = [UILabel new];
+        key.text = WQLocalized(row[1]);
+        key.textColor = [UIColor colorWithWhite:1 alpha:0.58];
+        key.font = [UIFont systemFontOfSize:12 weight:UIFontWeightMedium];
+        UILabel *value = [UILabel new];
+        value.text = row[2];
+        value.textColor = UIColor.whiteColor;
+        value.font = [UIFont systemFontOfSize:12 weight:UIFontWeightBold];
+        value.textAlignment = NSTextAlignmentRight;
+        value.lineBreakMode = NSLineBreakByTruncatingMiddle;
+        value.adjustsFontSizeToFitWidth = YES;
+        value.minimumScaleFactor = 0.78;
+        UIStackView *statusRow = [[UIStackView alloc] initWithArrangedSubviews:@[symbol, key, value]];
+        statusRow.axis = UILayoutConstraintAxisHorizontal;
+        statusRow.alignment = UIStackViewAlignmentCenter;
+        statusRow.spacing = 9;
+        [statusRow setCustomSpacing:4 afterView:key];
+        [statusRows addArrangedSubview:statusRow];
+    }
+    UIStackView *statusContent = [[UIStackView alloc] initWithArrangedSubviews:@[statusTitle, statusRows]];
+    statusContent.translatesAutoresizingMaskIntoConstraints = NO;
+    statusContent.axis = UILayoutConstraintAxisVertical;
+    statusContent.spacing = 12;
+    [statusCard addSubview:statusContent];
+    [NSLayoutConstraint activateConstraints:@[
+        [statusContent.topAnchor constraintEqualToAnchor:statusCard.topAnchor constant:15],
+        [statusContent.bottomAnchor constraintEqualToAnchor:statusCard.bottomAnchor constant:-15],
+        [statusContent.leadingAnchor constraintEqualToAnchor:statusCard.leadingAnchor constant:15],
+        [statusContent.trailingAnchor constraintEqualToAnchor:statusCard.trailingAnchor constant:-15],
+    ]];
     UILabel *categoryLabel = [UILabel new];
     categoryLabel.text = _subcategory.uppercaseString;
     categoryLabel.textColor = UIColor.whiteColor;
@@ -1064,16 +1224,16 @@ typedef NS_ENUM(NSInteger, WQPatchPickerMode) { WQPatchPickerDM, WQPatchPicker31
     categoryLabel.minimumScaleFactor = 0.8;
     UIView *brandBadge = [UIView new];
     brandBadge.translatesAutoresizingMaskIntoConstraints = NO;
-    brandBadge.backgroundColor = [UIColor colorWithRed:0.18 green:0.02 blue:0.04 alpha:0.9];
+    brandBadge.backgroundColor = [UIColor colorWithRed:0.03 green:0.16 blue:0.20 alpha:0.9];
     brandBadge.layer.cornerRadius = 16;
     brandBadge.layer.borderWidth = 1;
-    brandBadge.layer.borderColor = [UIColor colorWithRed:0.94 green:0.16 blue:0.22 alpha:0.65].CGColor;
+    brandBadge.layer.borderColor = [UIColor colorWithRed:0.10 green:0.79 blue:0.92 alpha:0.65].CGColor;
     UIImageView *badgeIcon = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:@"checkmark.seal.fill"]];
     badgeIcon.translatesAutoresizingMaskIntoConstraints = NO;
-    badgeIcon.tintColor = [UIColor colorWithRed:0.94 green:0.16 blue:0.22 alpha:1.0];
+    badgeIcon.tintColor = [UIColor colorWithRed:0.10 green:0.79 blue:0.92 alpha:1.0];
     UILabel *badgeTitle = [UILabel new];
     badgeTitle.text = WQLocalized(@"GIAN XIT");
-    badgeTitle.textColor = [UIColor colorWithRed:0.94 green:0.16 blue:0.22 alpha:1.0];
+    badgeTitle.textColor = [UIColor colorWithRed:0.10 green:0.79 blue:0.92 alpha:1.0];
     badgeTitle.font = [UIFont systemFontOfSize:10 weight:UIFontWeightHeavy];
     UIStackView *badgeContent = [[UIStackView alloc] initWithArrangedSubviews:@[badgeIcon, badgeTitle]];
     badgeContent.translatesAutoresizingMaskIntoConstraints = NO;
@@ -1097,12 +1257,12 @@ typedef NS_ENUM(NSInteger, WQPatchPickerMode) { WQPatchPickerDM, WQPatchPicker31
 
     UIImageView *keyClock = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:@"clock"]];
     keyClock.translatesAutoresizingMaskIntoConstraints = NO;
-    keyClock.tintColor = [UIColor colorWithRed:0.94 green:0.16 blue:0.22 alpha:1.0];
+    keyClock.tintColor = [UIColor colorWithRed:0.10 green:0.79 blue:0.92 alpha:1.0];
     [NSLayoutConstraint activateConstraints:@[
         [keyClock.widthAnchor constraintEqualToConstant:18], [keyClock.heightAnchor constraintEqualToConstant:18],
     ]];
     UILabel *keyTimeLabel = [UILabel new];
-    keyTimeLabel.text = WQLocalized(@"KEY TIME LEFT");
+    keyTimeLabel.text = @"KEY TIME LEFT";
     keyTimeLabel.textColor = [UIColor colorWithWhite:1 alpha:0.72];
     keyTimeLabel.font = [UIFont systemFontOfSize:11 weight:UIFontWeightBold];
     UILabel *keyTimeValue = [UILabel new];
@@ -1126,7 +1286,7 @@ typedef NS_ENUM(NSInteger, WQPatchPickerMode) { WQPatchPickerDM, WQPatchPicker31
 
     UILabel *options = [UILabel new];
     options.text = WQLocalized(@"Patch Options").uppercaseString;
-    options.textColor = [UIColor colorWithRed:0.94 green:0.16 blue:0.22 alpha:1.0];
+    options.textColor = [UIColor colorWithRed:0.10 green:0.78 blue:0.89 alpha:1.0];
     options.font = [UIFont systemFontOfSize:12 weight:UIFontWeightHeavy];
     UILabel *hint = [UILabel new];
     hint.text = WQLocalized(@"Select to enable").uppercaseString;
@@ -1134,7 +1294,7 @@ typedef NS_ENUM(NSInteger, WQPatchPickerMode) { WQPatchPickerDM, WQPatchPicker31
     hint.font = [UIFont systemFontOfSize:9 weight:UIFontWeightSemibold];
     UIView *rule = [UIView new];
     rule.translatesAutoresizingMaskIntoConstraints = NO;
-    rule.backgroundColor = [UIColor colorWithRed:0.94 green:0.16 blue:0.22 alpha:0.78];
+    rule.backgroundColor = [UIColor colorWithRed:0.10 green:0.79 blue:0.92 alpha:0.78];
     [rule.heightAnchor constraintEqualToConstant:1].active = YES;
     UIStackView *optionsRow = [[UIStackView alloc] initWithArrangedSubviews:@[options, rule, hint]];
     optionsRow.axis = UILayoutConstraintAxisHorizontal;
@@ -1148,7 +1308,6 @@ typedef NS_ENUM(NSInteger, WQPatchPickerMode) { WQPatchPickerDM, WQPatchPicker31
         [content.topAnchor constraintEqualToAnchor:header.topAnchor constant:8],
         [content.leadingAnchor constraintEqualToAnchor:header.leadingAnchor],
         [content.trailingAnchor constraintEqualToAnchor:header.trailingAnchor],
-        [content.bottomAnchor constraintEqualToAnchor:header.bottomAnchor],
     ]];
     return header;
 }
@@ -1208,6 +1367,8 @@ typedef NS_ENUM(NSInteger, WQPatchPickerMode) { WQPatchPickerDM, WQPatchPicker31
         dispatch_async(dispatch_get_main_queue(), ^{
             [weakSelf reload];
             [weakSelf syncServerPackages];
+            [weakSelf syncServerBanner];
+            [weakSelf syncServerCardBackground];
         });
     });
 }
@@ -1334,11 +1495,11 @@ typedef NS_ENUM(NSInteger, WQPatchPickerMode) { WQPatchPickerDM, WQPatchPicker31
     NSDictionary *patch = _patches[patchIndex];
     UIView *card = [UIView new];
     card.translatesAutoresizingMaskIntoConstraints = NO;
-    card.backgroundColor = [UIColor colorWithRed:0.045 green:0.012 blue:0.022 alpha:1.0];
+    card.backgroundColor = [UIColor colorWithRed:0.025 green:0.065 blue:0.085 alpha:1.0];
     card.layer.cornerRadius = 17;
     card.layer.cornerCurve = kCACornerCurveContinuous;
     card.layer.borderWidth = 1;
-    card.layer.borderColor = [UIColor colorWithRed:0.94 green:0.16 blue:0.22 alpha:0.82].CGColor;
+    card.layer.borderColor = [UIColor colorWithRed:0.10 green:0.79 blue:0.92 alpha:0.82].CGColor;
     card.clipsToBounds = YES;
 
     NSString *packageImagePath = wq_patch_server_image_cache_path(patch[@"serverPackageID"], patch[@"serverImageExtension"]);
@@ -1372,11 +1533,11 @@ typedef NS_ENUM(NSInteger, WQPatchPickerMode) { WQPatchPickerDM, WQPatchPicker31
     UIImageView *targetIcon = [[UIImageView alloc] initWithImage:targetImage];
     targetIcon.translatesAutoresizingMaskIntoConstraints = NO;
     targetIcon.contentMode = UIViewContentModeScaleAspectFit;
-    targetIcon.tintColor = [UIColor colorWithRed:0.94 green:0.16 blue:0.22 alpha:1.0];
-    targetIcon.backgroundColor = [UIColor colorWithRed:0.20 green:0.025 blue:0.04 alpha:0.88];
+    targetIcon.tintColor = [UIColor colorWithRed:0.10 green:0.79 blue:0.92 alpha:1.0];
+    targetIcon.backgroundColor = [UIColor colorWithRed:0.02 green:0.16 blue:0.20 alpha:0.88];
     targetIcon.layer.cornerRadius = 11;
     targetIcon.layer.borderWidth = 1;
-    targetIcon.layer.borderColor = [UIColor colorWithRed:0.94 green:0.16 blue:0.22 alpha:0.7].CGColor;
+    targetIcon.layer.borderColor = [UIColor colorWithRed:0.10 green:0.79 blue:0.92 alpha:0.7].CGColor;
     [NSLayoutConstraint activateConstraints:@[
         [targetIcon.widthAnchor constraintEqualToConstant:42], [targetIcon.heightAnchor constraintEqualToConstant:42],
     ]];
@@ -1391,21 +1552,21 @@ typedef NS_ENUM(NSInteger, WQPatchPickerMode) { WQPatchPickerDM, WQPatchPicker31
     state.minimumScaleFactor = 0.75;
     state.textAlignment = NSTextAlignmentRight;
 
-    UIView *spacer = [UIView new];
-    NSMutableArray<UIView *> *topItems = [NSMutableArray arrayWithObject:state];
+    NSMutableArray<UIView *> *controlItems = [NSMutableArray arrayWithObject:state];
     if (!hasError) {
         UISwitch *toggle = [UISwitch new];
         toggle.transform = CGAffineTransformMakeScale(0.9, 0.9);
         toggle.tag = (NSInteger)patchIndex;
         toggle.on = applied;
-        toggle.onTintColor = [UIColor colorWithRed:0.94 green:0.16 blue:0.22 alpha:1.0];
+        toggle.onTintColor = [UIColor colorWithRed:0.10 green:0.79 blue:0.92 alpha:1.0];
         [toggle addTarget:self action:@selector(switchChanged:) forControlEvents:UIControlEventValueChanged];
-        [topItems addObject:toggle];
+        [controlItems addObject:toggle];
     }
-    UIStackView *top = [[UIStackView alloc] initWithArrangedSubviews:topItems];
-    top.axis = UILayoutConstraintAxisHorizontal;
-    top.alignment = UIStackViewAlignmentCenter;
-    top.spacing = 6;
+    UIStackView *control = [[UIStackView alloc] initWithArrangedSubviews:controlItems];
+    control.axis = UILayoutConstraintAxisHorizontal;
+    control.alignment = UIStackViewAlignmentCenter;
+    control.spacing = 6;
+    [control setContentHuggingPriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
 
     UILabel *name = [UILabel new];
     name.text = WQVerbatim(patch[@"name"] ?: @"");
@@ -1419,7 +1580,7 @@ typedef NS_ENUM(NSInteger, WQPatchPickerMode) { WQPatchPickerDM, WQPatchPicker31
 
     UILabel *bundle = [UILabel new];
     bundle.text = [WQVerbatim(patch[@"bundleID"] ?: patch[@"error"] ?: @"") uppercaseString];
-    bundle.textColor = hasError ? UIColor.systemRedColor : [UIColor colorWithRed:0.94 green:0.24 blue:0.30 alpha:1.0];
+    bundle.textColor = hasError ? UIColor.systemRedColor : [UIColor colorWithRed:0.12 green:0.77 blue:0.88 alpha:1.0];
     bundle.font = [UIFont systemFontOfSize:11 weight:UIFontWeightBold];
     bundle.adjustsFontSizeToFitWidth = YES;
     bundle.minimumScaleFactor = 0.72;
@@ -1437,7 +1598,8 @@ typedef NS_ENUM(NSInteger, WQPatchPickerMode) { WQPatchPickerDM, WQPatchPicker31
     details.axis = UILayoutConstraintAxisVertical;
     details.alignment = UIStackViewAlignmentFill;
     details.spacing = 6;
-    UIStackView *topRow = [[UIStackView alloc] initWithArrangedSubviews:@[targetIcon, spacer, top]];
+    UIView *topSpacer = [UIView new];
+    UIStackView *topRow = [[UIStackView alloc] initWithArrangedSubviews:@[targetIcon, topSpacer, control]];
     topRow.axis = UILayoutConstraintAxisHorizontal;
     topRow.alignment = UIStackViewAlignmentCenter;
     topRow.spacing = 8;
